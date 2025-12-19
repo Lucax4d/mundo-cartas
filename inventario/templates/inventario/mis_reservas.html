@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Mis Reservas</h2>
+  {% if reservas %}
+    <table class="table table-striped mt-3">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Producto</th>
+          <th>Estado</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.producto.nombre }}</td>
+          <td>{{ r.estado }}</td>
+          <td>{{ r.fecha_reserva|date:"d/m/Y" }}</td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info mt-3">No tienes reservas registradas.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

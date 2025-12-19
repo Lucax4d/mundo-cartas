@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- CABECERA -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3 class="fw-bold text-white">
+        <i class="fa-solid fa-boxes-stacked text-danger me-2"></i>
+        Productos
+    </h3>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'inventario:producto_crear' %}" class="btn btn-primary btn-sm">
+            Nuevo producto
+        </a>
+
+        <a href="{% url 'inventario:categorias_lista' %}" class="btn btn-warning btn-sm text-dark">
+            Categorías
+        </a>
+
+        <a href="{% url 'inventario:subcategoria_lista' %}" class="btn btn-success btn-sm">
+            Subcategorías
+        </a>
+    </div>
+
+</div>
+
+<!-- 🔎 BUSCADOR TIPO CATÁLOGO -->
+<form method="get" class="d-flex flex-wrap gap-2 mb-3">
+
+    <!-- Buscar producto -->
+    <input type="text"
+           name="buscar"
+           class="form-control shadow-sm rounded-pill"
+           placeholder="Buscar producto..."
+           value="{{ request.GET.buscar }}">
+
+    <!-- Filtro por categoría -->
+    <select name="categoria"
+            class="form-select shadow-sm rounded-pill w-auto">
+        <option value="">Todas las categorías</option>
+        {% for cat in categorias %}
+            <option value="{{ cat.id }}"
+                    {% if request.GET.categoria == cat.id|stringformat:"s" %}selected{% endif %}>
+                {{ cat.nombre }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <!-- Botón Filtrar -->
+    <button type="submit"
+            class="btn btn-outline-light rounded-pill px-4">
+        Filtrar
+    </button>
+</form>
+
+<!-- TABLA -->
+<div class="card bg-white text-dark shadow-lg border-0 rounded-4 p-3">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle rounded-3 overflow-hidden">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Código</th>
+                    <th>Categoría</th>
+                    <th>Proveedor</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for p in productos %}
+                <tr>
+
+                    <!-- Nombre -->
+                    <td class="fw-bold">
+                        {{ p.nombre }}
+                    </td>
+
+                    <!-- Código -->
+                    <td>
+                        <span class="badge bg-secondary">{{ p.codigo|default:"Sin código" }}</span>
+                    </td>
+
+                    <!-- Categoría + subcategoría -->
+                    <td>
+                        {{ p.categoria.nombre }}
+                        {% if p.subcategoria %}
+                            <div class="small text-muted">{{ p.subcategoria.nombre }}</div>
+                        {% endif %}
+                    </td>
+
+                    <!-- 🆕 PROVEEDOR -->
+                    <td>
+                        {% if p.proveedor %}
+                            <span class="badge bg-info text-dark">
+                                <i class="bi bi-truck me-1"></i>{{ p.proveedor.nombre }}
+                            </span>
+                        {% else %}
+                            <span class="text-muted small">Sin proveedor</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Precio -->
+                    <td>${{ p.precio|floatformat:0 }}</td>
+
+                    <!-- BADGE DE STOCK -->
+                    <td>
+                        {% if p.stock_actual > p.stock_minimo %}
+                            <span class="badge bg-success">OK ({{ p.stock_actual }})</span>
+
+                        {% elif p.stock_actual > 0 %}
+                            <span class="badge bg-warning text-dark">Bajo ({{ p.stock_actual }})</span>
+
+                        {% else %}
+                            <span class="badge bg-danger">Agotado</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- ACCIONES -->
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+
+                            <!-- Editar -->
+                            <a href="{% url 'inventario:producto_editar' p.id %}"
+                               class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark">
+                                Editar
+                            </a>
+
+                            <!-- Eliminar -->
+                            <a href="{% url 'inventario:producto_eliminar' p.id %}"
+                               class="btn btn-danger btn-sm fw-bold py-1 px-2">
+                                Eliminar
+                            </a>
+
+                            <!-- Registrar venta -->
+                            <a href="{% url 'stock:registrar_salida' p.id %}"
+                               class="btn btn-success btn-sm fw-bold py-1 px-2">
+                                Vender
+                            </a>
+
+                            <!-- 🛒 Agregar al carrito -->
+                            <a href="{% url 'carrito:carrito_agregar' p.id %}"
+                               class="btn btn-primary btn-sm fw-bold py-1 px-2">
+                                Agregar
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-3 text-muted">
+                        No hay productos registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

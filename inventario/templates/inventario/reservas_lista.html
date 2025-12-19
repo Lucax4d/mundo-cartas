@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    
+    <!-- 🔥 AQUÍ SOLO AGREGUÉ EL ICONO -->
+    <h3 class="fw-bold text-white">
+        <i class="fa-solid fa-clipboard-list text-danger me-2"></i>
+        Reservas
+    </h3>
+
+    <a href="{% url 'inventario:reserva_crear' %}" class="btn btn-primary btn-sm">Nueva reserva</a>
+</div>
+
+<div class="card bg-white text-dark shadow-lg border-0 rounded-4 p-3">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle rounded-3 overflow-hidden">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Cliente</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>Vence</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in reservas %}
+                <tr>
+                    <td>{{ r.producto.nombre }}</td>
+                    <td>{{ r.cliente_nombre }}</td>
+                    <td>{{ r.cantidad }}</td>
+
+                    <td>
+                        {% if r.estado == "CONFIRMADA" %}
+                            <span class="badge bg-success">Confirmada</span>
+                        {% elif r.estado == "CANCELADA" %}
+                            <span class="badge bg-danger">Cancelada</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ r.fecha_vencimiento|date:"d-m-Y" }}</td>
+
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+
+                            <a href="{% url 'inventario:reserva_editar' r.pk %}"
+                               class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark">Editar</a>
+
+                            <form action="{% url 'inventario:reserva_confirmar' r.pk %}" method="POST">
+                                {% csrf_token %}
+                                <button class="btn btn-success btn-sm fw-bold py-1 px-2" type="submit">
+                                    Confirmar
+                                </button>
+                            </form>
+
+                            <a href="{% url 'inventario:reserva_cancelar' r.pk %}"
+                               class="btn btn-danger btn-sm fw-bold py-1 px-2">Cancelar</a>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-3 text-muted">
+                        No hay reservas registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

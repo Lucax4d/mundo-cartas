@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+```
+<h3 class="fw-bold text-white mb-3">
+    ⚠️ Alertas del sistema
+</h3>
+
+<div class="card bg-white text-dark shadow-lg border-0 rounded-4 p-4">
+
+    {% if alertas %}
+        {% for a in alertas %}
+
+            <div class="alert d-flex align-items-start gap-3 shadow-sm border-0 rounded-3 mb-3 p-3"
+                 style="background:#fff8d5; border-left:8px solid #f4b400;">
+
+                <!-- Ícono -->
+                <div style="font-size:28px; line-height:1;">
+                    <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <!-- Fecha -->
+                    <div class="small text-muted mb-1">
+                        <i class="bi bi-clock-history"></i>
+                        {{ a.fecha_creacion|date:"d-m-Y H:i" }}
+                    </div>
+
+                    <!-- Mensaje -->
+                    <div class="fw-bold text-dark mb-1">
+                        {{ a.mensaje }}
+                    </div>
+
+                    {% if a.producto %}
+                        <div class="text-muted small">
+                            Producto: <strong>{{ a.producto.nombre }}</strong>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+    {% else %}
+        <p class="text-muted text-center py-3 mb-0">
+            No hay alertas activas.
+        </p>
+    {% endif %}
+
+</div>
+```
+
+</div>
+
+{% endblock %}

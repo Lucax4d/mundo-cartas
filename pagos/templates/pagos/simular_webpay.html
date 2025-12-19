@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Simulador Webpay{% endblock %}
+
+{% block content %}
+<style>
+  .webpay-simulator {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  }
+
+  .webpay-logo {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .webpay-logo h2 {
+    color: #0066cc;
+    font-weight: 700;
+  }
+
+  .transaction-info {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #666;
+  }
+
+  .info-value {
+    color: #333;
+    font-weight: 700;
+  }
+
+  .btn-simulate {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 15px;
+  }
+
+  .btn-success-sim {
+    background: #28a745;
+    color: white;
+  }
+
+  .btn-success-sim:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+  }
+
+  .btn-danger-sim {
+    background: #dc3545;
+    color: white;
+  }
+
+  .btn-danger-sim:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+  }
+
+  .dev-notice {
+    background: #fff3cd;
+    color: #856404;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+  }
+</style>
+
+<div class="webpay-simulator">
+  <div class="webpay-logo">
+    <h2>🏦 Simulador Webpay</h2>
+    <p style="color: #666;">Ambiente de Desarrollo</p>
+  </div>
+
+  <div class="dev-notice">
+    ⚠️ Esto es una simulación. En producción se redirigirá a Webpay real.
+  </div>
+
+  <div class="transaction-info">
+    <div class="info-row">
+      <span class="info-label">Orden de Compra:</span>
+      <span class="info-value">{{ transaccion.buy_order }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Sesión:</span>
+      <span class="info-value">{{ transaccion.session_id }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Monto a pagar:</span>
+      <span class="info-value" style="font-size: 24px; color: #0066cc;">
+        ${{ transaccion.amount|floatformat:0 }}
+      </span>
+    </div>
+  </div>
+
+  <p style="text-align: center; margin-bottom: 20px; color: #666;">
+    Selecciona el resultado de la transacción:
+  </p>
+
+  <a href="{% url 'pagos:simular_exitoso' transaccion.id %}" class="btn-simulate btn-success-sim">
+    ✓ Simular Pago Exitoso
+  </a>
+
+  <a href="{% url 'pagos:simular_rechazado' transaccion.id %}" class="btn-simulate btn-danger-sim">
+    ✗ Simular Pago Rechazado
+  </a>
+
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="{% url 'carrito:ver_carrito' %}" style="color: #666; text-decoration: none;">
+      ← Volver al carrito
+    </a>
+  </div>
+</div>
+{% endblock %}

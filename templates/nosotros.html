@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="text-center mb-4 fw-bold">Sobre Mundo Cartas</h2>
+  <p class="lead text-center text-muted mb-4">
+    Somos una tienda y sistema de gestión dedicado al mundo del TCG (Trading Card Games).
+  </p>
+
+  <p>
+    Mundo Cartas nació con la idea de ayudar a jugadores, coleccionistas y tiendas
+    a mantener el control de su inventario de cartas, reservas y ventas
+    de forma moderna, visual y eficiente.
+  </p>
+
+  <p>
+    Nos inspiramos en franquicias como <strong>Pokémon TCG</strong>,
+    <strong>Magic: The Gathering</strong> y <strong>Yu-Gi-Oh!</strong>,
+    aplicando las tendencias actuales del mercado global de cartas coleccionables.
+  </p>
+
+  <p>
+    Este sistema busca combinar un diseño intuitivo con herramientas prácticas,
+    permitiendo gestionar tus cartas y accesorios de manera profesional.
+  </p>
+
+  <div class="text-center mt-5">
+    <img src="{% static 'images/tcg_banner.jpg' %}" class="img-fluid rounded shadow-sm" alt="Mundo TCG">
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .proveedor-card {
+        transition: transform 0.2s;
+        border-left: 4px solid #007bff;
+    }
+    .proveedor-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .stock-critico { color: #dc3545; font-weight: bold; }
+    .stock-bajo { color: #ffc107; }
+    .stock-normal { color: #28a745; }
+    .badge-estado {
+        padding: 0.5em 1em;
+        font-size: 0.9em;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-light px-3 py-2 rounded">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'proveedores:dashboard' %}" class="text-decoration-none">
+                            <i class="bi bi-truck"></i> Proveedores
+                        </a>
+                    </li>
+                    {% block breadcrumb %}{% endblock %}
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <!-- Botones de navegación -->
+                <div class="btn-group shadow-sm" role="group">
+                    <a href="{% url 'proveedores:dashboard' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                    </a>
+                    <a href="{% url 'proveedores:stock_bajo' %}" class="btn btn-outline-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Stock Bajo
+                    </a>
+                    <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-outline-info">
+                        <i class="bi bi-cart me-1"></i> Órdenes
+                    </a>
+                    <a href="{% url 'proveedores:lista_proveedores' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-building me-1"></i> Proveedores
+                    </a>
+                    <a href="{% url 'proveedores:historial_reabastecimientos' %}" class="btn btn-outline-success">
+                        <i class="bi bi-clock-history me-1"></i> Historial
+                    </a>
+                </div>
+                
+                <!-- Acciones específicas de la página -->
+                {% block toolbar_actions %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido específico de cada template -->
+    {% block proveedores_content %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-cerrar alertas después de 5 segundos
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+{% endblock %}

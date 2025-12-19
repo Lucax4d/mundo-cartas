@@ -1,0 +1,175 @@
+{% extends 'proveedores/base_proveedores.html' %}
+
+{% block title %}Lista de Órdenes{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Órdenes de Compra</li>
+{% endblock %}
+
+{% block toolbar_actions %}
+<div class="btn-group" role="group">
+    <a href="{% url 'proveedores:crear_orden_compra' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Orden
+    </a>
+</div>
+{% endblock %}
+
+{% block proveedores_content %}
+
+<!-- CSS agregado SOLO para mejorar visibilidad del estado -->
+<style>
+    /* Fuerza visibilidad de badges de estado */
+    .badge {
+        color: #fff !important;
+        font-weight: 600;
+        padding: 0.45em 0.7em;
+        border-radius: 0.25rem;
+    }
+
+    .badge-secondary { background-color: #6c757d !important; }
+    .badge-warning   { background-color: #ffc107 !important; color: #212529 !important; }
+    .badge-info      { background-color: #17a2b8 !important; }
+    .badge-primary   { background-color: #007bff !important; }
+    .badge-success   { background-color: #28a745 !important; }
+    .badge-danger    { background-color: #dc3545 !important; }
+</style>
+
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-shopping-cart"></i> Órdenes de Compra</h2>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="form-inline">
+            <div class="form-group mr-3 mb-2">
+                <label for="estado" class="mr-2">Estado:</label>
+                <select name="estado" id="estado" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="borrador" {% if estado_actual == 'borrador' %}selected{% endif %}>Borrador</option>
+                    <option value="enviada" {% if estado_actual == 'enviada' %}selected{% endif %}>Enviada</option>
+                    <option value="confirmada" {% if estado_actual == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                    <option value="recibida" {% if estado_actual == 'recibida' %}selected{% endif %}>Recibida</option>
+                    <option value="completada" {% if estado_actual == 'completada' %}selected{% endif %}>Completada</option>
+                    <option value="cancelada" {% if estado_actual == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+            <div class="form-group mr-3 mb-2">
+                <label for="proveedor" class="mr-2">Proveedor:</label>
+                <select name="proveedor" id="proveedor" class="form-control">
+                    <option value="">Todos</option>
+                    {% for proveedor in proveedores %}
+                    <option value="{{ proveedor.id }}" {% if proveedor_actual|stringformat:"s" == proveedor.id|stringformat:"s" %}selected{% endif %}>
+                        {{ proveedor.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary mb-2">
+                <i class="fas fa-search"></i> Filtrar
+            </button>
+            <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-secondary ml-2 mb-2">
+                <i class="fas fa-times"></i> Limpiar
+            </a>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de órdenes -->
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Listado de Órdenes ({{ ordenes.count }})</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if ordenes %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Número</th>
+                        <th>Proveedor</th>
+                        <th>Fecha Orden</th>
+                        <th>Fecha Esperada</th>
+                        <th>Estado</th>
+                        <th class="text-right">Total</th>
+                        <th class="text-center">Items</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for orden in ordenes %}
+                    <tr>
+                        <td><strong>OC-{{ orden.numero_orden }}</strong></td>
+                        <td>{{ orden.proveedor.nombre }}</td>
+                        <td>{{ orden.fecha_orden|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if orden.fecha_esperada %}
+                            {{ orden.fecha_esperada|date:"d/m/Y" }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if orden.estado == 'borrador' %}
+                            <span class="badge badge-secondary">{{ orden.get_estado_display }}</span>
+                            {% elif orden.estado == 'enviada' %}
+                            <span class="badge badge-warning">{{ orden.get_estado_display }}</span>
+                            {% elif orden.estado == 'confirmada' %}
+                            <span class="badge badge-info">{{ orden.get_estado_display }}</span>
+                            {% elif orden.estado == 'recibida' %}
+                            <span class="badge badge-primary">{{ orden.get_estado_display }}</span>
+                            {% elif orden.estado == 'completada' %}
+                            <span class="badge badge-success">{{ orden.get_estado_display }}</span>
+                            {% elif orden.estado == 'cancelada' %}
+                            <span class="badge badge-danger">{{ orden.get_estado_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-right"><strong>${{ orden.total|floatformat:0 }}</strong></td>
+                        <td class="text-center">{{ orden.cantidad_items }}</td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'proveedores:detalle_orden' orden.pk %}" 
+                                   class="btn btn-outline-info" 
+                                   title="Ver detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if orden.estado == 'borrador' or orden.estado == 'enviada' %}
+                                <a href="{% url 'proveedores:editar_orden' orden.pk %}" 
+                                   class="btn btn-outline-warning" 
+                                   title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                {% if orden.estado in 'enviada,confirmada,recibida' %}
+                                <a href="{% url 'proveedores:recibir_mercancia' orden.pk %}" 
+                                   class="btn btn-outline-success" 
+                                   title="Recibir">
+                                    <i class="fas fa-truck-loading"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center">
+            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+            <h4>No hay órdenes que mostrar</h4>
+            <p class="text-muted">No se encontraron órdenes con los filtros seleccionados</p>
+            <a href="{% url 'proveedores:crear_orden_compra' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Primera Orden
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

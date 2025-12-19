@@ -1,0 +1,47 @@
+from django.contrib import admin
+from .models import Venta, DetalleVenta
+
+
+class DetalleVentaInline(admin.TabularInline):
+    model = DetalleVenta
+    extra = 0
+    readonly_fields = ['producto', 'cantidad', 'precio_unitario', 'subtotal']
+    can_delete = False
+
+
+@admin.register(Venta)
+class VentaAdmin(admin.ModelAdmin):
+    list_display = [
+        'id', 'usuario', 'fecha_creacion', 'estado',
+        'total', 'metodo_pago'
+    ]
+    list_filter = ['estado', 'metodo_pago', 'fecha_creacion']
+    search_fields = ['usuario__username', 'usuario__email', 'id']
+    readonly_fields = [
+        'usuario', 'fecha_creacion', 'total', 'subtotal',
+        'descuento', 'token_webpay', 'orden_compra'
+    ]
+    ordering = ['-fecha_creacion']
+    inlines = [DetalleVentaInline]
+    
+    fieldsets = (
+        ('Cliente', {
+            'fields': ('usuario',)
+        }),
+        ('Información de Venta', {
+            'fields': ('fecha_creacion', 'estado', 'metodo_pago')
+        }),
+        ('Montos', {
+            'fields': ('subtotal', 'descuento', 'total')
+        }),
+        ('Webpay', {
+            'fields': ('token_webpay', 'orden_compra'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def has_add_permission(self, request):
+        return False  # No permitir crear ventas desde el admin
+    
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser

@@ -1,0 +1,156 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>Mundo Cartas | Tienda TCG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- CSS público -->
+  <link href="{% static 'css/public.css' %}" rel="stylesheet">
+
+</head>
+
+<body class="landing-bg text-white">
+
+<!-- 🔝 NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-black fixed-top shadow-sm py-3">
+  <div class="container">
+
+    <!-- LOGO -->
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'inventario:landing' %}">
+      <img src="{% static 'img/logo.png' %}" alt="Mundo Cartas" style="height: 40px;" class="me-2">
+      <span class="fw-bold text-white">Mundo Cartas</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a class="nav-link active" href="{% url 'inventario:landing' %}">Inicio</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'inventario:productos_public' %}">Productos</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'inventario:reserva_crear' %}">Reservar</a>
+        </li>
+
+        <!-- LOGIN -->
+        <li class="nav-item">
+          <a class="btn btn-light btn-sm fw-bold ms-3 btn-login" href="{% url 'usuarios:login' %}">
+
+            Iniciar sesión
+          </a>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+<!-- HERO -->
+<section id="hero" class="mt-5 pt-4">
+  <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+
+      {% for b in banners %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <img src="{{ b.imagen.url }}" class="d-block w-100 hero-img" alt="{{ b.titulo }}">
+        <div class="carousel-caption">
+          <h1 class="fw-bold">
+            {{ b.titulo|default:"Colecciona. Juega. Intercambia." }}
+          </h1>
+          <p>
+            {{ b.descripcion|default:"Explora el universo de cartas TCG más completo de Chile." }}
+          </p>
+        </div>
+      </div>
+      {% empty %}
+
+      <div class="carousel-item active">
+        <img src="https://images7.alphacoders.com/133/thumb-1920-1339341.png"
+             class="d-block w-100 hero-img" alt="Banner 1">
+        <div class="carousel-caption">
+          <h1 class="fw-bold">Colecciona. Juega. Intercambia.</h1>
+          <p>Explora el universo de cartas TCG más completo de Chile.</p>
+        </div>
+      </div>
+
+      <div class="carousel-item">
+        <img src="https://images5.alphacoders.com/128/thumb-1920-1280050.png"
+             class="d-block w-100 hero-img" alt="Banner 2">
+        <div class="carousel-caption">
+          <h1 class="fw-bold">Nuevas expansiones disponibles</h1>
+          <p>Pokémon, Magic, Yu-Gi-Oh y más.</p>
+        </div>
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</section>
+
+
+<!-- PRODUCTOS DESTACADOS -->
+<section class="container py-5">
+  <h2 class="text-center fw-bold text-white mb-4">
+    <i class="fa-solid fa-fire me-2"></i>Productos Destacados
+  </h2>
+  <div class="row g-4">
+    {% for p in productos_destacados %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card bg-black text-white border-white shadow-sm h-100 product-card">
+        {% if p.imagen %}
+        <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">
+        {% else %}
+        <img src="{% static 'img/no_image_available.png' %}" class="card-img-top" alt="Sin imagen">
+        {% endif %}
+        <div class="card-body">
+          <h6 class="fw-bold text-uppercase">{{ p.nombre }}</h6>
+          <p class="small text-secondary mb-1">{{ p.categoria.nombre }}</p>
+          <p class="fw-bold text-white mb-0">${{ p.precio|floatformat:0 }}</p>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-center text-secondary">No hay productos destacados.</p>
+    {% endfor %}
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="bg-black py-4 text-center text-secondary small">
+  <p class="mb-1">© 2025 Mundo Cartas — Tienda y comunidad TCG</p>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

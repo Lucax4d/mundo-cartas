@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Reservas — Mundo Cartas{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #000 !important;
+    }
+
+    .reservas-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #000;
+    }
+
+    .reservas-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .reservas-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .reservas-title i {
+        color: #ff4545;
+    }
+
+    .reservas-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .table-custom {
+        margin: 0;
+        width: 100%;
+    }
+
+    .table-custom thead {
+        background: #f8f9fa;
+    }
+
+    .table-custom thead th {
+        padding: 16px;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #e0e0e0;
+        text-align: left;
+    }
+
+    .table-custom tbody td {
+        padding: 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #444;
+    }
+
+    .table-custom tbody tr:hover {
+        background: #f8f9fa;
+        transition: background 0.2s;
+    }
+
+    .table-custom tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Badges de estado */
+    .badge-estado {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .badge-pendiente {
+        background: #ffc107;
+        color: #000;
+    }
+
+    .badge-confirmada {
+        background: #28a745;
+        color: #fff;
+    }
+
+    .badge-cancelada {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    /* Botones de acción */
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-cancelar {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .btn-cancelar:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        color: #fff;
+    }
+
+    .btn-cancelar:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cancelar:disabled:hover {
+        background: #ccc;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h4 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #999;
+    }
+
+    .text-muted-custom {
+        color: #999;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .reservas-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .table-custom {
+            font-size: 0.85rem;
+        }
+
+        .table-custom thead th,
+        .table-custom tbody td {
+            padding: 10px 8px;
+        }
+    }
+</style>
+
+<div class="reservas-container">
+    <div class="reservas-header">
+        <h2 class="reservas-title">
+            <i class="fa-solid fa-clipboard-list"></i>
+            Mis Reservas
+        </h2>
+    </div>
+
+    <div class="reservas-card">
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th style="text-align: right;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas %}
+                    <tr>
+                        <td><strong>#{{ r.id }}</strong></td>
+                        <td>
+                            <div>
+                                <strong>{{ r.producto.nombre }}</strong>
+                                <div class="text-muted-custom">
+                                    Cantidad: {{ r.cantidad }}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if r.estado == "CONFIRMADA" %}
+                                <span class="badge-estado badge-confirmada">Confirmada</span>
+                            {% elif r.estado == "CANCELADA" %}
+                                <span class="badge-estado badge-cancelada">Cancelada</span>
+                            {% else %}
+                                <span class="badge-estado badge-pendiente">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.fecha_vencimiento|date:"d/m/Y" }}</td>
+                        <td style="text-align: right;">
+                            {% if r.estado == "PENDIENTE" %}
+                                <form action="{% url 'inventario:reserva_cancelar' r.pk %}" 
+                                      method="POST" 
+                                      style="display: inline-block;"
+                                      onsubmit="return confirm('¿Seguro que deseas cancelar esta reserva?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-action btn-cancelar">
+                                        <i class="fa-solid fa-ban"></i> Cancelar
+                                    </button>
+                                </form>
+                            {% elif r.estado == "CONFIRMADA" %}
+                                <span class="text-muted-custom">
+                                    <i class="fa-solid fa-check-circle"></i> Confirmada
+                                </span>
+                            {% else %}
+                                <span class="text-muted-custom">
+                                    <i class="fa-solid fa-times-circle"></i> Cancelada
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-inbox"></i>
+                                <h4>No tienes reservas</h4>
+                                <p>Aún no has realizado ninguna reserva de productos.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

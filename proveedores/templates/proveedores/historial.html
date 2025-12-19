@@ -1,0 +1,122 @@
+{% extends 'proveedores/base_proveedores.html' %}
+
+{% block title %}Historial de Reabastecimientos{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Historial</li>
+{% endblock %}
+
+{% block proveedores_content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3 fw-bold">
+            <i class="bi bi-clock-history me-2"></i> Historial de Reabastecimientos
+        </h2>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-funnel me-2"></i> Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="dias" class="form-label">Período:</label>
+                <select name="dias" id="dias" class="form-select">
+                    <option value="7" {% if dias == 7 %}selected{% endif %}>Últimos 7 días</option>
+                    <option value="30" {% if dias == 30 %}selected{% endif %}>Últimos 30 días</option>
+                    <option value="60" {% if dias == 60 %}selected{% endif %}>Últimos 60 días</option>
+                    <option value="90" {% if dias == 90 %}selected{% endif %}>Últimos 90 días</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="proveedor" class="form-label">Proveedor:</label>
+                <select name="proveedor" id="proveedor" class="form-select">
+                    <option value="">Todos</option>
+                    {% for proveedor in proveedores %}
+                    <option value="{{ proveedor.id }}" {% if proveedor_actual|stringformat:"s" == proveedor.id|stringformat:"s" %}selected{% endif %}>
+                        {{ proveedor.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i> Filtrar
+                </button>
+                <a href="{% url 'proveedores:historial_reabastecimientos' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-lg me-1"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total de Recepciones</h5>
+                <h2 class="mb-0 fw-bold">{{ total_recepciones }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total de Productos Recibidos</h5>
+                <h2 class="mb-0 fw-bold">{{ total_productos }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Listado -->
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i> Recepciones ({{ recepciones.count }})</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if recepciones %}
+        <div class="list-group list-group-flush">
+            {% for recepcion in recepciones %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">
+                            <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                            <a href="{% url 'proveedores:detalle_orden' recepcion.orden.pk %}" class="text-decoration-none">
+                                OC-{{ recepcion.orden.numero_orden }}
+                            </a>
+                        </h5>
+                        <p class="mb-1">
+                            <strong>Proveedor:</strong> {{ recepcion.orden.proveedor.nombre }}<br>
+                            <strong>Recibido por:</strong> {{ recepcion.recibido_por }}<br>
+                            <strong>Productos:</strong> {{ recepcion.detalles.count }} item(s)
+                        </p>
+                        {% if recepcion.notas %}
+                        <small class="text-muted">
+                            <i class="bi bi-sticky me-1"></i> {{ recepcion.notas }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted">{{ recepcion.fecha_recepcion|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-5 text-center">
+            <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+            <h4>No hay recepciones en este período</h4>
+            <p class="text-muted">Intenta cambiar los filtros o el período de búsqueda</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

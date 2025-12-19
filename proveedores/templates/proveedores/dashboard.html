@@ -1,0 +1,210 @@
+{% extends 'proveedores/base_proveedores.html' %}
+{% load static %}
+
+{% block title %}Dashboard Proveedores - Mundo Cartas{% endblock %}
+
+{% block proveedores_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">
+                <i class="bi bi-truck me-2"></i>Dashboard de Proveedores
+            </h1>
+            <p class="text-muted">Gestión y control de proveedores y órdenes de compra</p>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE ESTADÍSTICAS -->
+    <div class="row g-4 mb-4">
+        <!-- Total Proveedores -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Proveedores Activos</h6>
+                            <h2 class="fw-bold mb-0">{{ total_proveedores }}</h2>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-building fs-1"></i>
+                        </div>
+                    </div>
+                    <a href="{% url 'proveedores:lista_proveedores' %}" class="btn btn-sm btn-outline-primary mt-3 w-100">
+                        Ver todos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Órdenes Pendientes -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-warning shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Órdenes Pendientes</h6>
+                            <h2 class="fw-bold mb-0">{{ ordenes_pendientes }}</h2>
+                        </div>
+                        <div class="text-warning">
+                            <i class="bi bi-hourglass-split fs-1"></i>
+                        </div>
+                    </div>
+                    <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-sm btn-outline-warning mt-3 w-100">
+                        Ver órdenes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos Stock Bajo -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-danger shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Stock Bajo</h6>
+                            <h2 class="fw-bold mb-0">{{ productos_stock_bajo }}</h2>
+                        </div>
+                        <div class="text-danger">
+                            <i class="bi bi-exclamation-triangle fs-1"></i>
+                        </div>
+                    </div>
+                    <a href="{% url 'proveedores:stock_bajo' %}" class="btn btn-sm btn-outline-danger mt-3 w-100">
+                        Ver productos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nueva Orden -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Nueva Orden</h6>
+                            <p class="small mb-0">Crear orden de compra</p>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-cart-plus fs-1"></i>
+                        </div>
+                    </div>
+                    <a href="{% url 'proveedores:crear_orden_compra' %}" class="btn btn-sm btn-success mt-3 w-100">
+                        <i class="bi bi-plus-circle me-1"></i> Crear ahora
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- ÓRDENES RECIENTES -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-file-text me-2"></i>Órdenes Recientes
+                        </h5>
+                        <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-sm btn-outline-primary">
+                            Ver todas
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if ordenes_recientes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Orden</th>
+                                    <th>Proveedor</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for orden in ordenes_recientes %}
+                                <tr>
+                                    <td class="fw-bold">OC-{{ orden.numero_orden }}</td>
+                                    <td>{{ orden.proveedor.nombre }}</td>
+                                    <td>{{ orden.fecha_orden|date:"d/m/Y" }}</td>
+                                    <td>${{ orden.total|floatformat:0 }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if orden.estado == 'borrador' %}bg-secondary
+                                            {% elif orden.estado == 'enviada' %}bg-info
+                                            {% elif orden.estado == 'confirmada' %}bg-primary
+                                            {% elif orden.estado == 'recibida' %}bg-warning
+                                            {% elif orden.estado == 'completada' %}bg-success
+                                            {% else %}bg-danger{% endif %}">
+                                            {{ orden.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'proveedores:detalle_orden' orden.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        <p>No hay órdenes recientes</p>
+                        <a href="{% url 'proveedores:crear_orden_compra' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Crear primera orden
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTOS CRÍTICOS -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle text-danger me-2"></i>Productos Críticos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if productos_criticos %}
+                    <div class="list-group list-group-flush">
+                        {% for producto in productos_criticos %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ producto.nombre }}</h6>
+                                    <small class="text-muted">
+                                        Stock: <span class="badge bg-danger">{{ producto.stock }}</span>
+                                        Mínimo: {{ producto.stock_minimo }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <a href="{% url 'proveedores:stock_bajo' %}" class="btn btn-sm btn-outline-danger w-100 mt-3">
+                        Ver todos los productos
+                    </a>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+                        <p class="mb-0">No hay productos críticos</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+{% endblock %}

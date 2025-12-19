@@ -1,0 +1,129 @@
+{% extends 'proveedores/base_proveedores.html' %}
+
+{% block title %}{% if proveedor %}Editar{% else %}Nuevo{% endif %} Proveedor{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'proveedores:lista_proveedores' %}">Proveedores</a></li>
+<li class="breadcrumb-item active">{% if proveedor %}Editar{% else %}Nuevo{% endif %}</li>
+{% endblock %}
+
+{% block proveedores_content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3 fw-bold">
+            <i class="bi bi-truck me-2"></i> 
+            {% if proveedor %}Editar Proveedor{% else %}Nuevo Proveedor{% endif %}
+        </h2>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> Información Básica</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.nombre.id_for_label }}" class="form-label">
+                        Nombre del Proveedor <span class="text-danger">*</span>
+                    </label>
+                    {{ form.nombre }}
+                    {% if form.nombre.errors %}
+                    <div class="text-danger small mt-1">{{ form.nombre.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.rut.id_for_label }}" class="form-label">RUT</label>
+                    {{ form.rut }}
+                    {% if form.rut.errors %}
+                    <div class="text-danger small mt-1">{{ form.rut.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="form-check mt-3">
+                {{ form.activo }}
+                <label class="form-check-label" for="{{ form.activo.id_for_label }}">
+                    Proveedor Activo
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-person-rolodex me-2"></i> Información de Contacto</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.contacto.id_for_label }}" class="form-label">
+                        Persona de Contacto <span class="text-danger">*</span>
+                    </label>
+                    {{ form.contacto }}
+                    {% if form.contacto.errors %}
+                    <div class="text-danger small mt-1">{{ form.contacto.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.telefono.id_for_label }}" class="form-label">
+                        Teléfono <span class="text-danger">*</span>
+                    </label>
+                    {{ form.telefono }}
+                    {% if form.telefono.errors %}
+                    <div class="text-danger small mt-1">{{ form.telefono.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-12">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                        Email <span class="text-danger">*</span>
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-12">
+                    <label for="{{ form.direccion.id_for_label }}" class="form-label">Dirección</label>
+                    {{ form.direccion }}
+                    {% if form.direccion.errors %}
+                    <div class="text-danger small mt-1">{{ form.direccion.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-sticky me-2"></i> Notas Adicionales</h5>
+        </div>
+        <div class="card-body">
+            <label for="{{ form.notas.id_for_label }}" class="form-label">Notas</label>
+            {{ form.notas }}
+            {% if form.notas.errors %}
+            <div class="text-danger small mt-1">{{ form.notas.errors }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'proveedores:lista_proveedores' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-lg me-1"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Guardar Proveedor
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

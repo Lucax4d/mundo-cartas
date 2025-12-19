@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión — Mundo Cartas{% endblock %}
+
+{% block public_css %}
+<style>
+    /* Ocultar carrito */
+    .navbar .bi-cart3,
+    .navbar .bi-cart3::before,
+    .navbar .nav-item.position-relative {
+        display: none !important;
+    }
+
+    /* Ocultar botón “Iniciar sesión” */
+    .navbar .btn-light,
+    .navbar a[href$="login"] {
+        display: none !important;
+    }
+
+    /* Ocultar enlace "Catálogo" SOLO en login */
+    .navbar a[href$="productos_public"],
+    .navbar a[href$="catalogo"],
+    .navbar .nav-link {
+        color: #000 !important; /* invisible en fondo negro */
+        pointer-events: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height:75vh;">
+
+  <div class="card shadow-lg border-0"
+       style="width: 420px; background:#0d0d0d; border-radius:18px;">
+
+    <div class="card-body p-4">
+
+      <!-- LOGO -->
+      <div class="text-center mb-3">
+        <img src="{% static 'img/logo.png' %}" alt="Logo Mundo Cartas"
+             style="height:120px; width:auto; object-fit:contain;">
+      </div>
+
+      <!-- TÍTULO -->
+      <h3 class="text-center fw-bold text-white mb-3">Iniciar Sesión</h3>
+
+      <p class="text-center text-secondary mb-4" style="font-size:0.9rem;">
+        Accede a tu cuenta de Mundo Cartas
+      </p>
+
+      <!-- FORMULARIO -->
+      <form method="POST" autocomplete="off">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label text-white-50">Correo o usuario</label>
+          <input type="text" name="username"
+                 class="form-control text-white"
+                 style="background:#1a1a1a; border:1px solid #333;"
+                 placeholder="Ingresa tu usuario"
+                 required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label text-white-50">Contraseña</label>
+          <input type="password" name="password"
+                 class="form-control text-white"
+                 style="background:#1a1a1a; border:1px solid #333;"
+                 placeholder="Ingresa tu contraseña"
+                 required>
+        </div>
+
+        <!-- BOTÓN ROJO -->
+        <button type="submit"
+                class="btn w-100 mt-3 fw-bold"
+                style="
+                  background: linear-gradient(90deg, #ff4747, #d82323);
+                  color: #fff;
+                  border:none;
+                  padding:10px;
+                  border-radius:10px;
+                ">
+          Entrar
+        </button>
+
+        <!-- VOLVER -->
+        <a href="{% url 'inventario:landing' %}"
+           class="btn btn-outline-secondary w-100 fw-bold mt-3"
+           style="
+             border-radius:10px;
+             border-color:#555;
+             color:#ccc;
+           ">
+          ← Volver al menú
+        </a>
+
+      </form>
+
+      <!-- FOOTER DEL LOGIN -->
+      <div class="text-center mt-3">
+      <a href="{% url 'usuarios:password_reset' %}" class="text-primary" style="font-size:0.9rem;">
+        ¿Olvidaste tu contraseña?
+      </a>
+    </div>
+
+
+      <div class="text-center mt-2" style="font-size:0.9rem;">
+        <span class="text-secondary">¿No tienes cuenta?</span>
+        <a href="{% url 'usuarios:registro_cliente' %}" class="text-danger fw-bold">
+          Regístrate aquí
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mi panel — Mundo Cartas{% endblock %}
+
+{% block content %}
+
+<style>
+  body, html {
+      background-color: #000 !important;
+      color: #fff !important;
+  }
+
+  .cliente-wrapper {
+      padding-top: 80px;
+      padding-bottom: 40px;
+  }
+
+  .card-dark {
+      background-color: #111;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #222;
+  }
+
+  .card-dark h4 {
+      font-weight: 700;
+  }
+
+  /* Estilo para los recuadros blancos de la izquierda */
+  .card-white {
+      background-color: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      color: #333;
+  }
+
+  .card-white h4 {
+      font-weight: 700;
+      color: #333;
+  }
+
+  .card-white .text-secondary {
+      color: #666 !important;
+  }
+
+  .card-white .list-group-item {
+      background-color: transparent;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+  }
+
+  .card-white .list-group-item:last-child {
+      border-bottom: none;
+  }
+
+  .card-white .text-white {
+      color: #333 !important;
+  }
+
+  .btn-mc-primary {
+      background: linear-gradient(90deg, #ff3b3b, #ff5a3c);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+      color: #ffffff !important;
+  }
+
+  .btn-mc-primary:hover {
+      background: linear-gradient(90deg, #ff2626, #ff4a2c);
+  }
+
+  .product-card-mini {
+      background: #000;
+      border: 2px solid #fff;
+      border-radius: 10px;
+      padding: 10px;
+      color: #fff;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+  }
+
+  .product-card-mini img {
+      height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+  }
+
+  .badge-reserva {
+      font-size: 0.75rem;
+  }
+
+  /* Botón de carrito mejorado */
+  .btn-add-cart {
+      background-color: transparent;
+      border: 1px solid #fff;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+  }
+
+  .btn-add-cart:hover {
+      background-color: #fff;
+      color: #000;
+  }
+
+  .btn-add-cart i {
+      margin-right: 4px;
+  }
+</style>
+
+<div class="container cliente-wrapper">
+
+  <h2 class="fw-bold mb-4">
+    Hola, {{ request.user.first_name|default:request.user.username }} 👋
+  </h2>
+
+  <div class="row gy-4">
+
+    <!-- Columna izquierda: resumen + últimas reservas -->
+    <div class="col-md-5">
+      <div class="card-white mb-3">
+        <h4 class="mb-3">Resumen de reservas</h4>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span>Total de reservas:</span>
+          <span class="fw-bold">{{ reservas_totales }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span>Pendientes:</span>
+          <span class="fw-bold text-warning">{{ reservas_pendientes }}</span>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span>Confirmadas:</span>
+          <span class="fw-bold text-success">{{ reservas_confirmadas }}</span>
+        </div>
+
+        <a href="{% url 'reservas:mis_reservas' %}"
+           class="btn btn-outline-dark w-100 mt-3">
+          Ver todas mis reservas
+        </a>
+      </div>
+
+      <div class="card-white">
+        <h4 class="mb-3">Últimas reservas</h4>
+
+        {% if ultimas_reservas %}
+          <ul class="list-group list-group-flush">
+            {% for r in ultimas_reservas %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">{{ r.producto.nombre }}</div>
+                <div class="small text-secondary">
+                  {{ r.fecha_reserva|date:"d/m/Y" }}
+                </div>
+              </div>
+              <span class="badge bg-secondary badge-reserva">
+                {{ r.cantidad }} — {{ r.estado }}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary mb-0">Aún no tienes reservas registradas.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Columna derecha: recomendados + mini catálogo -->
+    <div class="col-md-7">
+
+      <!-- Recomendados -->
+      <div class="card-dark mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0">Te puede interesar</h4>
+        </div>
+
+        {% if recomendados %}
+          <div class="row g-3">
+            {% for p in recomendados %}
+            <div class="col-sm-6 col-lg-4">
+              <div class="product-card-mini">
+                {% if p.imagen %}
+                  <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}">
+                {% else %}
+                  <img src="{% static 'img/no_image_available.png' %}" alt="Sin imagen">
+                {% endif %}
+
+                <div>
+                  <h6 class="fw-bold mb-1">{{ p.nombre }}</h6>
+                  <p class="small text-secondary mb-2">
+                    {{ p.categoria.nombre }}
+                  </p>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                  <!-- Botón Reservar -->
+                  <form method="post" action="{% url 'reservas:reserva_crear_publico' p.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="cantidad" value="1">
+                    <button type="submit" class="btn btn-sm btn-mc-primary w-100">
+                      <i class="bi bi-bookmark-check"></i> Reservar
+                    </button>
+                  </form>
+                  
+                  <!-- Botón Agregar al Carrito -->
+                  <a href="{% url 'carrito:carrito_agregar' p.id %}"
+                     class="btn btn-sm btn-add-cart w-100">
+                    <i class="bi bi-cart-plus"></i> Agregar al carrito
+                  </a>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary mb-0">
+            Aún no tenemos recomendaciones para ti. ¡Empieza reservando tus productos favoritos!
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Catálogo rápido -->
+      <div class="card-dark">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h4 class="mb-0">Catálogo</h4>
+          <a href="{% url 'inventario:productos_public' %}"
+             class="btn btn-outline-light btn-sm">
+            Ver catálogo completo
+          </a>
+        </div>
+
+        <div class="row g-3">
+          {% for p in catalogo|slice:":6" %}
+          <div class="col-sm-6 col-lg-4">
+            <div class="product-card-mini">
+              {% if p.imagen %}
+                <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}">
+              {% else %}
+                <img src="{% static 'img/no_image_available.png' %}" alt="Sin imagen">
+              {% endif %}
+
+              <div>
+                <h6 class="fw-bold mb-1">{{ p.nombre }}</h6>
+                <p class="small text-secondary mb-2">
+                  {{ p.categoria.nombre }}
+                </p>
+                <p class="fw-bold mb-2">${{ p.precio|floatformat:0 }}</p>
+              </div>
+
+              <div class="d-flex flex-column gap-2">
+                <!-- Botón Reservar -->
+                <form method="post" action="{% url 'reservas:reserva_crear_publico' p.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="cantidad" value="1">
+                  <button type="submit" class="btn btn-sm btn-mc-primary w-100">
+                    <i class="bi bi-bookmark-check"></i> Reservar
+                  </button>
+                </form>
+                
+                <!-- Botón Agregar al Carrito -->
+                <a href="{% url 'carrito:carrito_agregar' p.id %}"
+                   class="btn btn-sm btn-add-cart w-100">
+                  <i class="bi bi-cart-plus"></i> Agregar al carrito
+                </a>
+              </div>
+
+            </div>
+          </div>
+          {% empty %}
+            <p class="text-secondary mb-0">No hay productos activos para mostrar.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

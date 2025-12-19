@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Título principal -->
+<h2 class="mb-4 fw-bold text-white">
+    <i class="fa-solid fa-chart-line me-2 text-danger"></i>
+    Dashboard General
+</h2>
+
+<!-- Tarjetas de resumen -->
+<div class="row g-4 mb-4">
+
+    <!-- 🔵 Total productos -->
+    <div class="col-md-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 overflow-hidden text-dark">
+            <div class="px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background:#0d6efd; color:#fff;">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span class="text-uppercase small">Total Productos</span>
+            </div>
+            <div class="p-3">
+                <h2 class="fw-bold mb-0">{{ total_productos }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟢 Ventas hoy -->
+    <div class="col-md-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 overflow-hidden text-dark">
+            <div class="px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background:#198754; color:#fff;">
+                <i class="fa-solid fa-dollar-sign"></i>
+                <span class="text-uppercase small">Ventas Últimas 24h</span>
+            </div>
+            <div class="p-3">
+                <h2 class="fw-bold mb-0">${{ total_ventas_hoy|floatformat:0 }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🟡 Reservas pendientes -->
+    <div class="col-md-4">
+        <div class="card bg-white border-0 shadow-sm rounded-4 overflow-hidden text-dark">
+            <div class="px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background:#ffc107; color:#000;">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span class="text-uppercase small">Reservas Pendientes</span>
+            </div>
+            <div class="p-3">
+                <h2 class="fw-bold mb-0">{{ reservas_pendientes }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Contenido principal -->
+<div class="row g-4">
+
+    <!-- 🔵 Movimientos de stock -->
+    <div class="col-md-8">
+        <div class="card bg-white shadow-sm rounded-4 text-dark overflow-hidden">
+
+            <div class="px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background:#0d6efd; color:#fff;">
+                <i class="fa-solid fa-truck-ramp-box"></i>
+                <span>Últimos movimientos de stock</span>
+            </div>
+
+            <div class="card-body table-responsive p-0">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-secondary text-dark">
+                        <tr>
+                            <th class="px-3">Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th class="text-end pe-3">Cantidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in ultimos_movimientos %}
+                        <tr>
+                            <td class="px-3">{{ m.fecha|date:"d-m-Y H:i" }}</td>
+                            <td>{{ m.producto.nombre }}</td>
+                            <td>
+                                {% if m.tipo == "ENTRADA" %}
+                                    <span class="badge bg-success">Entrada</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Salida</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">{{ m.cantidad }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-secondary py-3">
+                                No hay movimientos recientes.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 🔴 Alertas -->
+    <div class="col-md-4">
+        <div class="card bg-white shadow-sm rounded-4 text-dark overflow-hidden">
+
+            <div class="px-3 py-2 fw-bold d-flex align-items-center gap-2" style="background:#dc3545; color:#fff;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Alertas de stock</span>
+            </div>
+
+            <div class="card-body">
+                {% for a in alertas_stock %}
+                    <div class="alert alert-warning text-dark rounded-3">
+                        <i class="fa-solid fa-circle-info me-2"></i>
+                        {{ a.mensaje }}
+                        <br>
+                        <small class="text-muted">
+                            {{ a.fecha_creacion|date:"d-m-Y H:i" }}
+                        </small>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary mb-0">No hay alertas activas.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

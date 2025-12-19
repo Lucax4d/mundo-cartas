@@ -1,0 +1,326 @@
+{% extends 'admin/base_admin.html' %}
+{% load static %}
+
+{% block title %}Dashboard Transacciones Webpay - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 fw-bold">
+                <i class="bi bi-credit-card me-2"></i>Dashboard de Transacciones Webpay
+            </h1>
+            <p class="text-muted">Gestión y seguimiento de pagos</p>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Transacciones</h6>
+                            <h2 class="fw-bold mb-0">{{ stats.total_transacciones }}</h2>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-receipt fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Autorizadas</h6>
+                            <h2 class="fw-bold mb-0">{{ stats.autorizadas }}</h2>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-check-circle fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-warning shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Pendientes</h6>
+                            <h2 class="fw-bold mb-0">{{ stats.pendientes }}</h2>
+                        </div>
+                        <div class="text-warning">
+                            <i class="bi bi-hourglass-split fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-info shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Monto Total</h6>
+                            <h2 class="fw-bold mb-0">${{ stats.monto_total|floatformat:0 }}</h2>
+                        </div>
+                        <div class="text-info">
+                            <i class="bi bi-cash-stack fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel me-2"></i>Filtros
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="iniciada" {% if estado_filtro == 'iniciada' %}selected{% endif %}>Iniciada</option>
+                        <option value="pendiente" {% if estado_filtro == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="autorizada" {% if estado_filtro == 'autorizada' %}selected{% endif %}>Autorizada</option>
+                        <option value="rechazada" {% if estado_filtro == 'rechazada' %}selected{% endif %}>Rechazada</option>
+                        <option value="anulada" {% if estado_filtro == 'anulada' %}selected{% endif %}>Anulada</option>
+                        <option value="error" {% if estado_filtro == 'error' %}selected{% endif %}>Error</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Desde</label>
+                    <input type="date" name="fecha_desde" class="form-control" value="{{ fecha_desde }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha Hasta</label>
+                    <input type="date" name="fecha_hasta" class="form-control" value="{{ fecha_hasta }}">
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i> Filtrar
+                    </button>
+                    <a href="{% url 'pagos:dashboard_transacciones' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de transacciones -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-list-ul me-2"></i>Transacciones ({{ transacciones.count }})
+            </h5>
+            <div>
+                <button class="btn btn-sm btn-light" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> Imprimir
+                </button>
+                <button class="btn btn-sm btn-light" onclick="exportarExcel()">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Exportar
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if transacciones %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Orden</th>
+                            <th>Usuario</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th>Tipo Pago</th>
+                            <th>Cód. Autorización</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaccion in transacciones %}
+                        <tr>
+                            <td>
+                                <small>
+                                    {{ transaccion.fecha_creacion|date:"d/m/Y" }}<br>
+                                    {{ transaccion.fecha_creacion|date:"H:i" }}
+                                </small>
+                            </td>
+                            <td>
+                                <strong>{{ transaccion.buy_order }}</strong><br>
+                                <small class="text-muted">{{ transaccion.pedido.numero_pedido }}</small>
+                            </td>
+                            <td>
+                                {{ transaccion.usuario.get_full_name|default:transaccion.usuario.username }}<br>
+                                <small class="text-muted">{{ transaccion.usuario.email }}</small>
+                            </td>
+                            <td>
+                                <strong>${{ transaccion.amount|floatformat:0 }}</strong>
+                            </td>
+                            <td>
+                                {% if transaccion.estado == 'autorizada' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>{{ transaccion.get_estado_display }}
+                                </span>
+                                {% elif transaccion.estado == 'pendiente' %}
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass-split me-1"></i>{{ transaccion.get_estado_display }}
+                                </span>
+                                {% elif transaccion.estado == 'rechazada' %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i>{{ transaccion.get_estado_display }}
+                                </span>
+                                {% elif transaccion.estado == 'iniciada' %}
+                                <span class="badge bg-info">
+                                    <i class="bi bi-play-circle me-1"></i>{{ transaccion.get_estado_display }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ transaccion.get_estado_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaccion.payment_type_code == 'VD' %}
+                                <span class="badge bg-primary">Débito</span>
+                                {% elif transaccion.payment_type_code == 'VN' %}
+                                <span class="badge bg-success">Crédito</span>
+                                {% elif transaccion.payment_type_code == 'VC' %}
+                                <span class="badge bg-success">{{ transaccion.installments_number }} Cuotas</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaccion.authorization_code %}
+                                <code>{{ transaccion.authorization_code }}</code>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" 
+                                            class="btn btn-outline-info" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#modalDetalle{{ transaccion.id }}"
+                                            title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <a href="{% url 'pagos:comprobante_pdf' transaccion.id %}" 
+                                       class="btn btn-outline-secondary"
+                                       title="Descargar PDF"
+                                       target="_blank">
+                                        <i class="bi bi-file-pdf"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Modal detalle -->
+                        <div class="modal fade" id="modalDetalle{{ transaccion.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-receipt me-2"></i>
+                                            Detalle Transacción {{ transaccion.buy_order }}
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <strong>Token:</strong><br>
+                                                <code class="small">{{ transaccion.token }}</code>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Session ID:</strong><br>
+                                                <code class="small">{{ transaccion.session_id }}</code>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Tarjeta:</strong><br>
+                                                **** **** **** {{ transaccion.card_number|default:"-" }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>VCI:</strong><br>
+                                                {{ transaccion.vci|default:"-" }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>IP Address:</strong><br>
+                                                {{ transaccion.ip_address|default:"-" }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Fecha Autorización:</strong><br>
+                                                {{ transaccion.fecha_autorizacion|date:"d/m/Y H:i"|default:"-" }}
+                                            </div>
+                                        </div>
+
+                                        <hr>
+
+                                        <h6>Productos del Pedido:</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Producto</th>
+                                                        <th class="text-center">Cant.</th>
+                                                        <th class="text-end">Precio</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for item in transaccion.pedido.items.all %}
+                                                    <tr>
+                                                        <td>{{ item.producto.nombre }}</td>
+                                                        <td class="text-center">{{ item.cantidad }}</td>
+                                                        <td class="text-end">${{ item.precio_unitario|floatformat:0 }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            Cerrar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-5 text-center">
+                <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                <h4>No hay transacciones que mostrar</h4>
+                <p class="text-muted">No se encontraron transacciones con los filtros seleccionados</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function exportarExcel() {
+    alert('Funcionalidad de exportación en desarrollo');
+    // Implementar exportación a Excel
+}
+</script>
+{% endblock %}

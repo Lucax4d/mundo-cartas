@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- TÍTULO -->
+    <h2 class="fw-bold text-white mb-3">
+        Registrar salida / venta rápida
+    </h2>
+
+    <!-- CARD PRINCIPAL -->
+    <div class="card bg-white text-dark shadow p-4 mt-3">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <p><strong>Producto:</strong> {{ producto.nombre }}</p>
+            <p><strong>Precio unitario:</strong> ${{ producto.precio|floatformat:0 }}</p>
+            <p><strong>Stock disponible:</strong> {{ producto.stock_actual }}</p>
+
+            <hr>
+
+            <!-- CANTIDAD -->
+            <div class="row g-2 align-items-center mb-3">
+                <div class="col-auto">
+                    <label class="form-label fw-bold mb-0">
+                        Cantidad:
+                    </label>
+                </div>
+
+                <div class="col-auto">
+                    <input type="number"
+                           name="cantidad"
+                           id="cantidad"
+                           class="form-control"
+                           min="1"
+                           max="{{ producto.stock_actual }}"
+                           value="1"
+                           style="width:120px"
+                           required>
+                </div>
+
+                <div class="col-auto text-muted">
+                    Máx: {{ producto.stock_actual }}
+                </div>
+            </div>
+
+            <!-- TOTAL -->
+            <p class="fw-bold">
+                Total:
+                <span id="total" class="text-success"></span>
+            </p>
+
+            <!-- BOTONES -->
+            <div class="d-flex gap-2 mt-4">
+
+                <a href="{% url 'inventario:productos_lista' %}"
+                   class="btn btn-secondary">
+                    ← Volver al catálogo
+                </a>
+
+                <a href="{% url 'carrito:carrito_agregar' producto.id %}"
+                   class="btn btn-outline-primary">
+                     Al carrito
+                </a>
+
+                <button type="submit"
+                        name="accion"
+                        value="vender"
+                        class="btn btn-success fw-bold">
+                     Vender ahora
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JS TOTAL DINÁMICO -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const cantidad = document.getElementById('cantidad');
+    const total = document.getElementById('total');
+    const precio = {{ producto.precio|floatformat:0 }};
+    const maxStock = parseInt(cantidad.max);
+
+    function actualizarTotal() {
+        let qty = parseInt(cantidad.value) || 1;
+
+        if (qty > maxStock) {
+            qty = maxStock;
+            cantidad.value = maxStock;
+            alert('⚠️ No puedes vender más que el stock disponible');
+        }
+
+        total.textContent = '$ ' + (qty * precio).toLocaleString('es-CL');
+    }
+
+    cantidad.addEventListener('input', actualizarTotal);
+    actualizarTotal();
+});
+</script>
+
+{% endblock %}

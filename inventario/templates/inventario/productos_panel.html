@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+
+  <h2 class="text-center text-success fw-bold mb-4">
+    <i class="fa-solid fa-store me-2"></i>Catálogo Interno (Ventas)
+  </h2>
+
+  <!-- ⭐⭐⭐ PRODUCTOS DESTACADOS (SECCIÓN AGREGADA) ⭐⭐⭐ -->
+  <h4 class="text-warning fw-bold mb-3">
+    <i class="fa-solid fa-star me-1"></i> Productos Destacados
+  </h4>
+
+  <div class="row g-4 mb-5">
+    {% for d in destacados %}
+      <div class="col-6 col-md-4 col-lg-3">
+
+        <div class="card admin-product-card border-warning shadow-sm h-100">
+
+          {% if d.imagen %}
+            <img src="{{ d.imagen.url }}" class="card-img-top" alt="{{ d.nombre }}">
+          {% else %}
+            <img src="{% static 'img/no_image_available.png' %}" class="card-img-top" alt="Sin imagen">
+          {% endif %}
+
+          <div class="card-body">
+            <h6 class="fw-bold text-dark text-uppercase">{{ d.nombre }}</h6>
+            <p class="small text-muted mb-1">{{ d.categoria.nombre }}</p>
+
+            <p class="fw-bold text-success mb-1">
+              ${{ d.precio|floatformat:0 }}
+            </p>
+
+            <p class="small text-dark">
+              Stock: <span class="fw-bold text-warning">{{ d.stock_actual }}</span>
+            </p>
+
+            <a href="{% url 'inventario:producto_detalle' d.id %}"
+               class="btn btn-outline-warning btn-sm w-100 fw-bold">
+              <i class="fa-solid fa-cash-register me-1"></i> Vender / Ver detalle
+            </a>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted small">No hay productos destacados.</p>
+    {% endfor %}
+  </div>
+  
+  <div class="row g-4">
+
+    {% for p in productos %}
+      <div class="col-6 col-md-4 col-lg-3">
+
+        <div class="card admin-product-card shadow-sm h-100">
+
+          {% if p.imagen %}
+            <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">
+          {% else %}
+            <img src="{% static 'img/no_image_available.png' %}" class="card-img-top" alt="Sin imagen">
+          {% endif %}
+
+          <div class="card-body">
+            <h6 class="fw-bold text-dark text-uppercase">{{ p.nombre }}</h6>
+            <p class="small text-muted mb-1">{{ p.categoria.nombre }}</p>
+
+            <p class="fw-bold text-success mb-1">
+              ${{ p.precio|floatformat:0 }}
+            </p>
+
+            <p class="small text-dark">
+              Stock: <span class="fw-bold text-warning">{{ p.stock_actual }}</span>
+            </p>
+
+            <a href="{% url 'inventario:producto_detalle' p.id %}"
+               class="btn btn-outline-success btn-sm w-100">
+              <i class="fa-solid fa-cash-register me-1"></i> Vender / Ver detalle
+            </a>
+          </div>
+
+        </div>
+      </div>
+    {% empty %}
+
+      <p class="text-center text-secondary mt-4">No hay productos disponibles.</p>
+
+    {% endfor %}
+
+  </div>
+
+</div>
+{% endblock %}

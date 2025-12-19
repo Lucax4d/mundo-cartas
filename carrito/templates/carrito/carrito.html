@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Carrito — Mundo Cartas{% endblock %}
+
+{% block content %}
+
+<style>
+  body {
+    background-color: #000 !important;
+  }
+
+  .carrito-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .carrito-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .carrito-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .card-white {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e0e0e0;
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .form-group {
+    flex: 1;
+    min-width: 250px;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+  }
+
+  .form-group small {
+    display: block;
+    color: #666;
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  .btn-group-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-custom {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .btn-primary-custom {
+    background: #0d6efd;
+    color: #fff;
+  }
+
+  .btn-primary-custom:hover {
+    background: #0b5ed7;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-outline-custom {
+    background: transparent;
+    color: #333;
+    border: 2px solid #333;
+  }
+
+  .btn-outline-custom:hover {
+    background: #333;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .table-custom {
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .table-custom thead th {
+    padding: 12px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e0e0e0;
+    text-align: left;
+  }
+
+  .table-custom tbody td {
+    padding: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+    color: #444;
+  }
+
+  .table-custom tbody tr:hover {
+    background: #f8f9fa;
+  }
+
+  .table-custom tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .total-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #e0e0e0;
+  }
+
+  .total-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+  }
+
+  .btn-success-custom {
+    background: #198754;
+    color: #fff;
+  }
+
+  .btn-success-custom:hover {
+    background: #157347;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+  }
+
+  .btn-outline-secondary-custom {
+    background: transparent;
+    color: #6c757d;
+    border: 2px solid #6c757d;
+  }
+
+  .btn-outline-secondary-custom:hover {
+    background: #6c757d;
+    color: #fff;
+  }
+
+  .btn-danger-custom {
+    background: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+
+  .btn-danger-custom:hover {
+    background: #dc3545;
+    color: #fff;
+  }
+
+  .quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-quantity {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #0d6efd;
+    background: #fff;
+    color: #0d6efd;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 0;
+  }
+
+  .btn-quantity:hover:not(:disabled) {
+    background: #0d6efd;
+    color: #fff;
+    transform: scale(1.1);
+  }
+
+  .btn-quantity:disabled {
+    border-color: #ddd;
+    color: #ccc;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .alert-empty {
+    background: #e7f3ff;
+    color: #0d6efd;
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .form-row {
+      flex-direction: column;
+    }
+
+    .btn-group-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .btn-custom {
+      width: 100%;
+    }
+
+    .total-section {
+      flex-direction: column;
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .btn-group-actions {
+      flex-direction: row;
+    }
+  }
+</style>
+
+<div class="carrito-container">
+
+  <div class="carrito-header">
+    <h2 class="carrito-title">
+      <i class="bi bi-cart3 me-2"></i> Carrito de ventas internas
+    </h2>
+  </div>
+
+  <!-- FORM CÓDIGO -->
+  <div class="card-white">
+    <form method="post" action="{% url 'carrito:carrito_agregar_por_codigo' %}">
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="codigo_barras_input">
+            <i class="bi bi-upc-scan me-1"></i> Código de barras
+          </label>
+          <input id="codigo_barras_input"
+                 name="codigo_barras"
+                 type="text"
+                 placeholder="Escanea o escribe el código de barras..."
+                 autocomplete="off">
+          <small>Puedes escanear desde la cámara o escribir el código.</small>
+        </div>
+
+        <div class="btn-group-actions">
+          <button type="submit" class="btn-custom btn-primary-custom">
+            <i class="bi bi-plus-circle me-1"></i> Agregar por código
+          </button>
+
+          <button type="button" class="btn-custom btn-outline-custom" data-bs-toggle="modal" data-bs-target="#scannerModal">
+            <i class="bi bi-upc-scan me-1"></i> Escanear
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- CONTENIDO CARRITO -->
+  <div class="card-white">
+    {% if carrito %}
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="text-center">Cantidad</th>
+              <th class="text-end">Subtotal</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for id, item in carrito.items %}
+            <tr>
+              <td class="fw-bold">
+                {{ item.nombre }}
+                <small class="d-block text-muted" style="font-size: 0.8rem;">
+                  Disponible: {{ item.disponible|default:"N/A" }}
+                </small>
+              </td>
+              <td class="text-center">
+                <div class="quantity-controls d-flex align-items-center justify-content-center gap-2">
+                  <form method="post" action="{% url 'carrito:carrito_restar' id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-quantity" {% if item.cantidad <= 1 %}disabled{% endif %}>
+                      <i class="bi bi-dash"></i>
+                    </button>
+                  </form>
+                  
+                  <span class="fw-bold" style="min-width: 30px; text-align: center;">{{ item.cantidad }}</span>
+                  
+                  <form method="post" action="{% url 'carrito:carrito_sumar' id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-quantity" {% if item.cantidad >= item.disponible %}disabled{% endif %}>
+                      <i class="bi bi-plus"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+              <td class="text-end">${{ item.subtotal|floatformat:0 }}</td>
+              <td class="text-end">
+                <a href="{% url 'carrito:carrito_eliminar' id %}" class="btn-danger-custom">
+                  <i class="bi bi-trash me-1"></i> Quitar
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SECCIÓN TOTAL CON BOTÓN WEBPAY -->
+      <div class="total-section">
+        <div class="total-amount">Total: ${{ total|floatformat:0 }}</div>
+        <div class="btn-group-actions">
+          <a href="{% url 'carrito:carrito_limpiar' %}" class="btn-custom btn-outline-secondary-custom">
+            <i class="bi bi-x-circle me-1"></i> Vaciar
+          </a>
+          
+          <!-- Botón de pago con Webpay -->
+          <form method="post" action="" style="display: inline; margin: 0;">
+            {% csrf_token %}
+            <button type="submit" class="btn-custom btn-success-custom">
+              <i class="bi bi-credit-card me-1"></i> Pagar con Webpay
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert-empty">
+        <i class="bi bi-cart-x fs-3 d-block mb-2"></i>
+        El carrito está vacío. Agrega productos usando el código de barras.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+
+
+<!-- MODAL SCANNER -->
+<div class="modal fade" id="scannerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="background:#fff; color:#333; border-radius:16px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-upc-scan me-2"></i>Escanear código</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="rounded-3 overflow-hidden" style="border:1px solid #ddd;">
+          <video id="scannerVideo" style="width:100%; height:auto;" muted playsinline></video>
+        </div>
+
+        <div class="mt-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+          <div class="text-secondary small">
+            Tip: apunta al código con buena luz. Funciona mejor con EAN/UPC/Code128.
+          </div>
+
+          <div class="d-flex gap-2">
+            <button id="btnStopScanner" type="button" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-stop-circle me-1"></i> Detener
+            </button>
+            <button id="btnStartScanner" type="button" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-play-circle me-1"></i> Iniciar
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="small text-secondary">Último leído:</div>
+          <div id="lastScan" class="fw-bold" style="font-size:1.1rem;">—</div>
+        </div>
+      </div>
+
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ZXing (lector) -->
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+
+<script>
+  let codeReader = null;
+  let currentStream = null;
+
+  function stopScanner() {
+    try {
+      if (codeReader) codeReader.reset();
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+      }
+    } catch (e) {
+      console.error('Error stopping scanner:', e);
+    }
+  }
+
+  async function startScanner() {
+    const videoEl = document.getElementById("scannerVideo");
+    const lastScanEl = document.getElementById("lastScan");
+    const inputEl = document.getElementById("codigo_barras_input");
+
+    if (!videoEl || !lastScanEl || !inputEl) {
+      console.error('Required elements not found');
+      return;
+    }
+
+    stopScanner();
+    lastScanEl.textContent = "Iniciando cámara...";
+
+    try {
+      codeReader = new ZXing.BrowserMultiFormatReader();
+
+      // intenta cámara trasera primero (en móvil)
+      const constraints = {
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      };
+
+      currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+      videoEl.srcObject = currentStream;
+      await videoEl.play();
+
+      codeReader.decodeFromVideoElementContinuously(videoEl, (result, err) => {
+        if (result) {
+          const text = result.getText();
+          lastScanEl.textContent = text;
+
+          // rellena input y manda el form automáticamente
+          inputEl.value = text;
+
+          // cierra modal y envía
+          const modalEl = document.getElementById("scannerModal");
+          const modal = bootstrap.Modal.getInstance(modalEl);
+          if (modal) modal.hide();
+
+          stopScanner();
+
+          // auto-submit del form
+          inputEl.closest("form").submit();
+        }
+      });
+
+      lastScanEl.textContent = "Apunta al código...";
+    } catch (err) {
+      lastScanEl.textContent = "No pude abrir la cámara. (¿Permisos? ¿HTTPS?)";
+      console.error('Scanner error:', err);
+    }
+  }
+
+  // Hooks modal
+  document.addEventListener("DOMContentLoaded", function() {
+    const modalEl = document.getElementById("scannerModal");
+    const btnStart = document.getElementById("btnStartScanner");
+    const btnStop = document.getElementById("btnStopScanner");
+
+    if (modalEl) {
+      modalEl.addEventListener("shown.bs.modal", function() {
+        startScanner();
+      });
+      
+      modalEl.addEventListener("hidden.bs.modal", function() {
+        stopScanner();
+      });
+    }
+
+    if (btnStart) {
+      btnStart.addEventListener("click", function() {
+        startScanner();
+      });
+    }
+
+    if (btnStop) {
+      btnStop.addEventListener("click", function() {
+        stopScanner();
+      });
+    }
+  });
+</script>
+
+{% endblock %}

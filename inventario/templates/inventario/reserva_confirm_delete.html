@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-body text-center">
+
+            <h3 class="mb-4">¿Confirmar cancelación?</h3>
+
+            <p class="lead">
+                Vas a cancelar la reserva del producto:
+                <strong>{{ reserva.producto.nombre }}</strong>
+            </p>
+
+            <p>Cantidad reservada: <strong>{{ reserva.cantidad }}</strong></p>
+
+            <p class="text-danger mt-3">
+                Esta acción es irreversible.
+            </p>
+
+            <div class="mt-4">
+
+                <!-- POST | Cancela -->
+                <form method="POST" action="{% url 'inventario:reserva_cancelar' reserva.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        Sí, cancelar
+                    </button>
+                </form>
+
+                <!-- Volver -->
+                <a href="{% url 'inventario:reservas_lista' %}" class="btn btn-secondary btn-lg mt-3">
+                    Volver
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

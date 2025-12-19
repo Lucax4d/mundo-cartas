@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+<!-- ===== ESTILOS PROFESIONALES PARA CAMPOS ===== -->
+<style>
+  .reserva-form .form-control,
+  .reserva-form .form-select {
+      border-radius: .75rem;        
+      border: 1px solid #ced4da;
+      padding: .55rem .75rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+      transition: box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .reserva-form .form-control:focus,
+  .reserva-form .form-select:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 .15rem rgba(13,110,253,.15);
+      outline: none;
+  }
+
+  .reserva-form label {
+      font-weight: 600;
+      margin-bottom: .25rem;
+  }
+</style>
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- TÍTULO -->
+  <h2 class="text-center text-white fw-bold mb-4">
+    Editar reserva
+  </h2>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+
+      <!-- CARD -->
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+        <div class="card-body bg-white p-4 p-md-5">
+
+          <div class="row g-4 align-items-start">
+
+            <!-- FORMULARIO -->
+            <div class="col-lg-7">
+
+              <form method="post" novalidate class="reserva-form">
+                {% csrf_token %}
+
+                <div class="vstack gap-3">
+                  {% for field in form %}
+                    <div>
+                      <label class="form-label fw-semibold">
+                        {{ field.label }}{% if field.field.required %} *{% endif %}
+                      </label>
+
+                      {{ field }}
+
+                      {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                      {% endif %}
+
+                      {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                      {% endfor %}
+                    </div>
+                  {% endfor %}
+                </div>
+
+                <hr class="my-4">
+
+                <!-- BOTONES PROFESIONALES -->
+                <div class="d-flex flex-column flex-sm-row align-items-stretch gap-2">
+
+                  <a href="{% url 'inventario:reservas_lista' %}"
+                     class="btn btn-secondary rounded-pill px-4 fw-semibold order-2 order-sm-1">
+                    ← Volver al listado
+                  </a>
+
+                  <button type="submit"
+                          class="btn btn-success rounded-pill px-4 fw-bold order-1 order-sm-2">
+                    Guardar reserva
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
+
+            <!-- COLUMNA TIP -->
+            <div class="col-lg-5">
+              <div class="p-4 rounded-4" style="background-color:#e0f7ff;">
+                <h5 class="fw-bold mb-2">Tip</h5>
+                <p>Usa este formulario para crear o editar reservas de productos realizadas por clientes.</p>
+                <p class="mb-2">Los cambios se verán reflejados en el listado de reservas y en el historial del cliente.</p>
+                <p class="text-muted small mb-0">Verifica producto, cantidad, estado y fecha antes de guardar.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

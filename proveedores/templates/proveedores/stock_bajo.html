@@ -1,0 +1,143 @@
+{% extends 'proveedores/base_proveedores.html' %}
+
+{% block title %}Productos con Stock Bajo{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Stock Bajo</li>
+{% endblock %}
+
+{% block proveedores_content %}
+<div class="container-fluid">
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="h3 fw-bold">
+                <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                Productos con Stock Bajo
+            </h2>
+            <p class="text-muted">
+                {{ total_productos }} producto(s) requieren reabastecimiento
+            </p>
+        </div>
+    </div>
+
+    {% if productos %}
+    <form method="post" action="{% url 'proveedores:generar_orden_rapida' %}" id="form-orden-rapida">
+        {% csrf_token %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-warning text-dark border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-box-seam me-2"></i>Productos Críticos
+                </h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center">
+                                <input type="checkbox" class="form-check-input" onclick="toggleAllCheckboxes(this)">
+                            </th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Proveedor</th>
+                            <th class="text-center">Stock Actual</th>
+                            <th class="text-center">Stock Mínimo</th>
+                            <th class="text-center">Faltante</th>
+                            <th class="text-center">Cant. Sugerida</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for producto in productos %}
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox"
+                                       name="productos"
+                                       value="{{ producto.id }}"
+                                       class="form-check-input producto-checkbox">
+                            </td>
+
+                            <td>
+                                <strong>{{ producto.nombre }}</strong>
+                                {% if producto.codigo %}
+                                <br>
+                                <small class="text-muted">
+                                    <i class="bi bi-upc-scan me-1"></i>{{ producto.codigo }}
+                                </small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if producto.categoria %}
+                                    <span class="badge bg-secondary">{{ producto.categoria.nombre }}</span>
+                                {% elif producto.subcategoria %}
+                                    <span class="badge bg-secondary">{{ producto.subcategoria.nombre }}</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">Sin categoría</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if producto.proveedor %}
+                                    <i class="bi bi-building me-1"></i>{{ producto.proveedor.nombre }}
+                                {% else %}
+                                    <span class="text-muted">Sin proveedor</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- STOCK ACTUAL -->
+                            <td class="text-center">
+                                {% if producto.stock_actual == 0 %}
+                                    <span class="badge bg-danger fs-6">{{ producto.stock_actual }}</span>
+                                {% elif producto.stock_actual <= producto.stock_minimo %}
+                                    <span class="badge bg-warning text-dark fs-6">{{ producto.stock_actual }}</span>
+                                {% else %}
+                                    <span class="badge bg-info fs-6">{{ producto.stock_actual }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ producto.stock_minimo }}</span>
+                            </td>
+
+                            <!-- DIFERENCIA -->
+                            <td class="text-center">
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-arrow-down me-1"></i>{{ producto.diferencia }}
+                                </span>
+                            </td>
+
+                            <!-- CANTIDAD SUGERIDA -->
+                            <td class="text-center">
+                                <strong class="text-success fs-5">
+                                    {{ producto.cantidad_sugerida }}
+                                </strong>
+                            </td>
+
+                            <td class="text-center">
+                                <a href="{% url 'inventario:producto_detalle' producto.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+
+    {% else %}
+    <div class="alert alert-success text-center py-5">
+        <i class="bi bi-check-circle display-4 mb-3"></i>
+        <h4 class="fw-bold">Todo en orden</h4>
+        <p>No hay productos con stock bajo</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

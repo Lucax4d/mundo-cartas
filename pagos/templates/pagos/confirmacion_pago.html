@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmación de Pago - Mundo Cartas{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-8">
+            <!-- Confirmación exitosa -->
+            {% if transaccion.estado == 'autorizada' %}
+            <div class="card shadow-sm border-success">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    </div>
+                    <h2 class="text-success mb-3">¡Pago Exitoso!</h2>
+                    <p class="lead mb-4">Tu compra ha sido procesada correctamente</p>
+                    
+                    <div class="alert alert-success mb-4">
+                        <strong>Número de Orden:</strong> {{ pedido.numero_pedido }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detalles de la transacción -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-receipt me-2"></i>Detalles de la Transacción
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Número de Orden:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ transaccion.buy_order }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Fecha y Hora:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ transaccion.fecha_autorizacion|date:"d/m/Y H:i" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Código de Autorización:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="badge bg-success">{{ transaccion.authorization_code }}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Tarjeta:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            **** **** **** {{ transaccion.card_number }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Tipo de Pago:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {% if transaccion.payment_type_code == 'VD' %}
+                                Débito
+                            {% elif transaccion.payment_type_code == 'VN' %}
+                                Crédito
+                            {% elif transaccion.payment_type_code == 'VC' %}
+                                Crédito en {{ transaccion.installments_number }} cuotas
+                            {% else %}
+                                {{ transaccion.payment_type_code }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <h5 class="mb-0">Monto Total:</h5>
+                        </div>
+                        <div class="col-6 text-end">
+                            <h4 class="mb-0 text-success">${{ transaccion.amount|floatformat:0 }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos comprados -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bag-check me-2"></i>Productos Comprados
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cantidad</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in pedido.items.all %}
+                                <tr>
+                                    <td>{{ item.producto.nombre }}</td>
+                                    <td class="text-center">{{ item.cantidad }}</td>
+                                    <td class="text-end">${{ item.precio_unitario|floatformat:0 }}</td>
+                                    <td class="text-end">${{ item.subtotal|floatformat:0 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'pedidos:mis_pedidos' %}" class="btn btn-primary">
+                            <i class="bi bi-list-check me-2"></i>Ver Mis Pedidos
+                        </a>
+                        <a href="{% url 'catalogo:lista_productos' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-2"></i>Seguir Comprando
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-secondary">
+                            <i class="bi bi-printer me-2"></i>Imprimir Comprobante
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensaje de confirmación -->
+            <div class="alert alert-info mt-4">
+                <i class="bi bi-envelope me-2"></i>
+                <strong>Hemos enviado un correo de confirmación a tu email.</strong><br>
+                Si no lo encuentras, revisa tu carpeta de spam.
+            </div>
+
+            {% else %}
+            <!-- Pago rechazado -->
+            <div class="card shadow-sm border-danger">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-x-circle-fill text-danger" style="font-size: 5rem;"></i>
+                    </div>
+                    <h2 class="text-danger mb-3">Pago Rechazado</h2>
+                    <p class="lead mb-4">No se pudo procesar tu pago</p>
+                    
+                    <div class="alert alert-danger">
+                        <strong>Motivo:</strong> {{ transaccion.get_estado_display }}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{% url 'carrito:ver_carrito' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left me-2"></i>Volver al Carrito
+                        </a>
+                        <a href="{% url 'soporte:contacto' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-headset me-2"></i>Contactar Soporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .alert-info, nav, footer {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

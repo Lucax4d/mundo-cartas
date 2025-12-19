@@ -1,0 +1,237 @@
+/* =======================================================
+   🎨 PALETA GENERAL / RESET INTELIGENTE
+======================================================= */
+
+/* Fondo por defecto negro */
+body {
+    background-color: #000 !important;
+    color: #fff !important;
+    min-height: 100vh;
+}
+
+/* Landing = negro */
+body.landing-bg {
+    background-color: #000 !important;
+    color: #fff !important;
+}
+
+/* Páginas públicas blancas: agregar class="light-bg" al body */
+body.light-bg {
+    background-color: #fff !important;
+    color: #000 !important;
+}
+
+
+/* =======================================================
+   🧭 NAVBAR — SE ADAPTA AUTOMÁTICO A CADA SECCIÓN
+======================================================= */
+
+.navbar {
+    background: #000 !important;
+}
+
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar .btn {
+    color: #fff !important;
+}
+
+.navbar .nav-link:hover {
+    color: #dcdcdc !important;
+}
+
+/* Botón "Iniciar sesión" solo en landing → blanco con texto negro */
+.navbar .btn-login {
+    background-color: #fff !important;
+    color: #000 !important;
+}
+
+/* Carrito blanco siempre */
+.navbar .bi-cart3,
+.navbar .bi-cart3::before {
+    color: #fff !important;
+}
+
+/* =======================================================
+   🌑 PANEL INTERNO + LOGIN (Fondo negro real)
+======================================================= */
+
+body.panel-interno {
+    background-color: #000 !important;
+    color: #fff !important;
+}
+
+body.login-bg {
+    background-color: #000 !important;
+    color: #fff !important;
+}
+
+/* =======================================================
+   🟡🟢🔴 BOTONES DEL PANEL — FIX DEFINITIVO
+======================================================= */
+
+/* Editar (amarillo) */
+body.panel-interno .btn-edit {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+/* Eliminar / Cancelar (rojo) */
+body.panel-interno .btn-delete,
+body.panel-interno .btn-cancel {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+/* Ver / Confirmar / Vender (verde) */
+body.panel-interno .btn-view,
+body.panel-interno .btn-confirm,
+body.panel-interno .btn-sell {
+    background-color: #198754 !important;
+    color: #fff !important;
+}
+
+/* Hovers */
+body.panel-interno .btn-edit:hover { background-color: #d8a406 !important; }
+body.panel-interno .btn-delete:hover,
+body.panel-interno .btn-cancel:hover { background-color: #b52a36 !important; }
+body.panel-interno .btn-view:hover,
+body.panel-interno .btn-confirm:hover,
+body.panel-interno .btn-sell:hover { background-color: #146c43 !important; }
+
+/* =======================================================
+   🎴 PRODUCT-CARDS — PÚBLICO (landing)
+======================================================= */
+
+body.landing-bg .product-card {
+    border: 2px solid #fff !important;
+    background: #000 !important;
+    border-radius: 12px;
+    transition: 0.25s ease;
+}
+
+body.landing-bg .product-card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+}
+
+body.landing-bg .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 22px rgba(255,255,255,0.35);
+}
+
+/* =======================================================
+   🛒 PRODUCT-CARDS — PANEL INTERNO (blanco)
+======================================================= */
+
+body.panel-interno .product-card {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    color: #000 !important;
+    border-radius: 12px;
+}
+
+body.panel-interno .product-card img {
+    height: 220px !important;
+    object-fit: cover;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* =======================================================
+   📊 TABLAS PANEL INTERNO
+======================================================= */
+
+body.panel-interno .table-wrapper,
+body.panel-interno .productos-card,
+body.panel-interno .table-productos {
+    background: #111 !important;
+    border-radius: 16px !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+body.panel-interno .table-productos thead {
+    background: #222 !important;
+    color: #fff !important;
+}
+
+body.panel-interno .table-productos tbody tr {
+    background: #111 !important;
+}
+
+body.panel-interno .table-productos tbody tr:nth-child(even) {
+    background: #1a1a1a !important;
+}
+
+/* =======================================================
+   🔥 CARRUSEL FULLSCREEN REAL (landing)
+======================================================= */
+
+#heroCarousel,
+#heroCarousel .carousel-inner,
+#heroCarousel .carousel-item {
+    height: 100vh !important;
+}
+
+.hero-img {
+    width: 100%;
+    height: 100vh !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-bottom: 2px solid #fff;
+}
+
+.carousel-caption {
+    bottom: 30% !important;
+}
+/* ===============================
+   ⚡ REPARACIÓN DEFINITIVA BOTONES PANEL INTERNO
+   =============================== */
+
+body.panel-interno .btn-edit {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+body.panel-interno .btn-delete,
+body.panel-interno .btn-cancel {
+    background-color: #dc3545 !important;
+    color: #fff !important;
+}
+
+body.panel-interno .btn-view,
+body.panel-interno .btn-confirm,
+body.panel-interno .btn-sell {
+    background-color: #198754 !important;
+    color: #fff !important;
+}
+
+/* Evita que el tema oscuro los afecte */
+body.panel-interno .btn-edit *,
+body.panel-interno .btn-delete *,
+body.panel-interno .btn-cancel *,
+body.panel-interno .btn-view *,
+body.panel-interno .btn-confirm *,
+body.panel-interno .btn-sell * {
+    color: inherit !important;
+}
+
+
+.landing-product {
+    background: #000 !important;
+    color: #fff !important;
+    border: 2px solid #fff !important;
+}
+
+.landing-product img {
+    height: 220px;
+    object-fit: cover;
+    border-bottom: 2px solid #fff;
+}
+
+.landing-product:hover {
+    transform: scale(1.05);
+    transition: 0.3s ease;
+    box-shadow: 0 0 22px rgba(255,255,255,0.35);
+}

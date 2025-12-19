@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold">{{ producto.nombre }}</h2>
+
+  <div class="card shadow p-4 mt-3">
+    <p><strong>Categoría:</strong> {{ producto.categoria.nombre }}</p>
+    <p><strong>Precio:</strong> ${{ producto.precio }}</p>
+    <p><strong>Stock actual:</strong> {{ producto.stock_actual }}</p>
+    <p><strong>Descripción:</strong> {{ producto.descripcion|default:"(sin descripción)" }}</p>
+
+    <hr>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-2 align-items-center">
+        <div class="col-auto">
+          <label class="form-label fw-bold mb-0">Cantidad:</label>
+        </div>
+        <div class="col-auto">
+          <input type="number" name="cantidad" value="1" min="1" max="{{ producto.stock_actual }}" class="form-control" style="width:100px;">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-success fw-bold">Registrar venta</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="mt-3">
+      <a href="{% url 'inventario:productos_lista' %}" class="btn btn-secondary btn-sm">← Volver al catálogo</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

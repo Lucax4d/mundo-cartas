@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirmación de Pago{% endblock %}
+
+{% block content %}
+<style>
+  .confirmacion-container {
+    max-width: 800px;
+    margin: 50px auto;
+    padding: 30px;
+  }
+
+  .success-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  .success-icon {
+    width: 100px;
+    height: 100px;
+    background: #28a745;
+    border-radius: 50%;
+    margin: 0 auto 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    color: white;
+    animation: scaleIn 0.5s ease-out;
+  }
+
+  @keyframes scaleIn {
+    from {
+      transform: scale(0);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .success-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .success-subtitle {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 30px;
+  }
+
+  .order-info {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 30px 0;
+    text-align: left;
+  }
+
+  .order-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0066cc;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .items-list {
+    margin-top: 20px;
+  }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .item-row:last-child {
+    border-bottom: none;
+    padding-top: 15px;
+    margin-top: 15px;
+    border-top: 2px solid #dee2e6;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .btn-action {
+    display: inline-block;
+    padding: 15px 40px;
+    background: #0066cc;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: all 0.3s;
+    margin: 10px;
+  }
+
+  .btn-action:hover {
+    background: #0052a3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+  }
+
+  .btn-secondary {
+    background: #6c757d;
+  }
+
+  .btn-secondary:hover {
+    background: #5a6268;
+  }
+</style>
+
+<div class="confirmacion-container">
+  <div class="success-card">
+    <div class="success-icon">
+      ✓
+    </div>
+
+    <h1 class="success-title">¡Pago Exitoso!</h1>
+    <p class="success-subtitle">Tu pedido ha sido procesado correctamente</p>
+
+    <div class="order-info">
+      <div class="order-number">
+        Pedido #{{ pedido.id }}
+      </div>
+
+      <div style="text-align: center; color: #666; margin-bottom: 20px;">
+        <p><strong>Estado:</strong> {{ pedido.get_estado_display }}</p>
+        <p><strong>Fecha:</strong> {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</p>
+      </div>
+
+      <div class="items-list">
+        <h3 style="margin-bottom: 15px;">Detalle del pedido:</h3>
+        {% for item in items %}
+        <div class="item-row">
+          <span>{{ item.cantidad }}x {{ item.nombre_producto }}</span>
+          <span>${{ item.subtotal|floatformat:0 }}</span>
+        </div>
+        {% endfor %}
+
+        <div class="item-row">
+          <span>TOTAL</span>
+          <span>${{ pedido.total|floatformat:0 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+      <a href="/" class="btn-action">Seguir Comprando</a>
+      <a href="/pedidos/" class="btn-action btn-secondary">Ver Mis Pedidos</a>
+    </div>
+
+    <p style="color: #999; margin-top: 30px; font-size: 14px;">
+      Recibirás un correo de confirmación con los detalles de tu pedido.
+    </p>
+  </div>
+</div>
+{% endblock %}

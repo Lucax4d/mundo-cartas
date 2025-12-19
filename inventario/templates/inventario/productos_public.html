@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catálogo — Mundo Cartas{% endblock %}
+
+{% block public_css %}
+<style>
+    /* === FONDO SOLO PARA ESTA VISTA === */
+    body {
+        background-color: #000 !important;
+        color: #fff !important;
+    }
+
+    /* === OCULTAR CARRITO SOLO AQUÍ === */
+    .navbar .bi-cart3,
+    .navbar .nav-item.position-relative {
+        display: none !important;
+    }
+
+    /* === TARJETAS ESTILO NEGRO (MUNDO CARTAS) === */
+    .product-card {
+        background: #000 !important;
+        border: 2px solid #fff !important;
+        border-radius: 12px;
+        color: #fff !important;
+        transition: 0.25s ease;
+    }
+
+    .product-card img {
+        height: 220px;
+        object-fit: cover;
+        border-bottom: 2px solid #fff;
+    }
+
+    .product-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 22px rgba(255,255,255,0.35);
+    }
+
+    /* Botón de carrito mejorado para clientes */
+    .btn-add-cart {
+        background-color: transparent;
+        border: 1px solid #fff;
+        color: #fff;
+        transition: all 0.2s;
+    }
+
+    .btn-add-cart:hover {
+        background-color: #fff;
+        color: #000;
+    }
+
+    /* Botón de reservar con estilo rojo */
+    .btn-reservar {
+        background: linear-gradient(90deg, #ff3b3b, #ff5a3c);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .btn-reservar:hover {
+        background: linear-gradient(90deg, #ff2626, #ff4a2c);
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="text-center text-white fw-bold mb-4">
+        <i class="fa-solid fa-layer-group me-2"></i>Catálogo de Productos
+    </h2>
+
+    <!-- 🔎 Buscador y filtros -->
+    <form method="get" class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <input type="text"
+               name="buscar"
+               class="form-control w-auto"
+               placeholder="Buscar producto..."
+               value="{{ buscar }}">
+
+        <select name="categoria" class="form-select w-auto">
+            <option value="">Todas las categorías</option>
+            {% for cat in categorias %}
+                <option value="{{ cat.id }}"
+                        {% if categoria_seleccionada == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-outline-light">Filtrar</button>
+    </form>
+
+    <!-- 🧩 Grilla de productos -->
+    <div class="row g-4">
+        {% for p in productos %}
+        <div class="col-6 col-md-4 col-lg-3">
+
+            <div class="card product-card h-100">
+
+                {% if p.imagen %}
+                    <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">
+                {% else %}
+                    <img src="{% static 'img/no_image_available.png' %}" class="card-img-top" alt="Sin imagen">
+                {% endif %}
+
+                <div class="card-body">
+                    <h6 class="fw-bold text-uppercase text-white">{{ p.nombre }}</h6>
+                    <p class="small text-secondary mb-1">
+                        {{ p.categoria.nombre }}
+                    </p>
+                    <p class="fw-bold text-white mb-2">
+                        ${{ p.precio|floatformat:0 }}
+                    </p>
+
+                    <!-- 🔘 Lógica del botón según usuario -->
+                    {% if user.is_authenticated %}
+
+                        {% if user.es_vendedor or user.es_admin or user.is_staff %}
+                            <!-- VENDEDOR/ADMIN: Agregar al carrito + Vender -->
+                            <div class="mt-3">
+                                <!-- 🛒 Botón: agregar al carrito (arriba) -->
+                                <a href="{% url 'carrito:carrito_agregar' p.id %}"
+                                   class="btn btn-add-cart btn-sm w-100 mb-2">
+                                    <i class="bi bi-cart-plus me-1"></i> Agregar al carrito
+                                </a>
+
+                                <!-- 💰 Botón: vender (abajo) -->
+                                <a href="{% url 'stock:registrar_salida' p.id %}"
+                                   class="btn btn-outline-success btn-sm w-100">
+                                    <i class="bi bi-cash-stack me-1"></i> Vender
+                                </a>
+                            </div>
+
+                        {% else %}
+                            <!-- CLIENTE: Reservar + Agregar al carrito -->
+                            <div class="mt-3 d-flex flex-column gap-2">
+                                <!-- Botón Reservar -->
+                                <form method="post" action="{% url 'reservas:reserva_crear_publico' p.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="cantidad" value="1">
+                                    <button type="submit" class="btn btn-reservar btn-sm w-100">
+                                        <i class="bi bi-bookmark-check me-1"></i> Reservar
+                                    </button>
+                                </form>
+
+                                <!-- Botón Agregar al Carrito -->
+                                <a href="{% url 'carrito:carrito_agregar' p.id %}"
+                                   class="btn btn-add-cart btn-sm w-100">
+                                    <i class="bi bi-cart-plus me-1"></i> Agregar al carrito
+                                </a>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <!-- NO LOGEADO → REGISTRARSE -->
+                        <a href="{% url 'usuarios:registro_cliente' %}?next={% url 'inventario:productos_public' %}"
+                           class="btn btn-outline-light btn-sm w-100 text-white">
+                            <i class="fa-solid fa-user-plus me-1"></i> Crear cuenta para reservar
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+        {% empty %}
+        <p class="text-center text-secondary mt-4">
+            No hay productos que coincidan con tu búsqueda.
+        </p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

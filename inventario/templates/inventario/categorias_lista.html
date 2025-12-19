@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="fw-bold mb-3">Categorías</h3>
+
+<a href="{% url 'inventario:categoria_crear' %}" class="btn btn-primary btn-sm mb-3">Nueva categoría</a>
+
+<div class="card p-3 shadow-sm">
+  <table class="table table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in categorias %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.nombre }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+""")
+print("✔ categorias_lista.html creado")

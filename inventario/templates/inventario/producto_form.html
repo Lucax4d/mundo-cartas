@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% load static %}
+
+<style>
+  .producto-form .form-control,
+  .producto-form .form-select {
+      border-radius: .75rem;
+      border: 1px solid #ced4da;
+      padding: .55rem .75rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+      transition: box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .producto-form .form-control:focus,
+  .producto-form .form-select:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 .15rem rgba(13,110,253,.15);
+      outline: none;
+  }
+
+  .producto-form label {
+      font-weight: 600;
+      margin-bottom: .25rem;
+  }
+</style>
+
+{% block content %}
+<div class="container py-5">
+
+  <h2 class="text-center text-white fw-bold mb-4">
+    {% if form.instance.pk %}Editar{% else %}Nuevo{% endif %} producto
+  </h2>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-11">
+
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-body bg-white p-4 p-md-5">
+
+          <form method="post" enctype="multipart/form-data" class="producto-form">
+            {% csrf_token %}
+
+            <div class="row g-4">
+
+              <!-- COLUMNA IZQUIERDA -->
+              <div class="col-lg-7">
+
+                <div class="mb-3">
+                  <label class="form-label">Nombre *</label>
+                  {{ form.nombre }}
+                  {% for error in form.nombre.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <!-- 🔥 CÓDIGO + SCANNER -->
+                <div class="mb-3">
+                  <label class="form-label">Código</label>
+
+                  <div class="input-group">
+                    {{ form.codigo }}
+                    <button type="button"
+                            class="btn btn-outline-dark"
+                            data-bs-toggle="modal"
+                            data-bs-target="#scannerModal">
+                      <i class="bi bi-upc-scan"></i>
+                    </button>
+                  </div>
+
+                  {% for error in form.codigo.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                  {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Descripción</label>
+                  {{ form.descripcion }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Categoría *</label>
+                  {{ form.categoria }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Subcategoría</label>
+                  {{ form.subcategoria }}
+                </div>
+
+                <!-- 🆕 PROVEEDOR -->
+                <div class="mb-3">
+                  <label class="form-label">
+                    <i class="bi bi-truck me-1"></i>Proveedor
+                  </label>
+                  {{ form.proveedor }}
+                  <small class="text-muted d-block mt-1">
+                    Proveedor principal de este producto
+                  </small>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Precio de Venta *</label>
+                    {{ form.precio }}
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Precio de Compra</label>
+                    {{ form.precio_compra }}
+                    <small class="text-muted d-block">Costo del proveedor</small>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Stock actual *</label>
+                    {{ form.stock_actual }}
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Stock mínimo *</label>
+                    {{ form.stock_minimo }}
+                  </div>
+                </div>
+
+                <div class="mb-3 d-flex gap-4">
+                  <div class="form-check">
+                    {{ form.activo }}
+                    <label class="form-check-label">Activo</label>
+                  </div>
+                  <div class="form-check">
+                    {{ form.destacado }}
+                    <label class="form-check-label">Destacado</label>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- COLUMNA DERECHA -->
+              <div class="col-lg-5">
+                <h5 class="fw-bold mb-3 text-center">Vista previa</h5>
+
+                <div class="d-flex flex-column align-items-center gap-3">
+
+                  <div class="border rounded-4 p-3 bg-light d-flex justify-content-center align-items-center"
+                       style="min-height: 220px; width: 100%;">
+                    <img id="preview-imagen"
+                         src="{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}"
+                         class="img-fluid"
+                         style="max-height: 200px;">
+                  </div>
+
+                  <div class="w-100">
+                    <label class="form-label">Imagen del producto</label>
+                    {{ form.imagen }}
+                  </div>
+
+                  <p class="text-muted small text-center mb-0">
+                    Se usará en el catálogo y dashboard.
+                  </p>
+
+                </div>
+              </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'inventario:productos_lista' %}" class="btn btn-secondary rounded-pill px-4">
+                Cancelar
+              </a>
+              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                Guardar
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL SCANNER ================= -->
+<div class="modal fade" id="scannerModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-upc-scan me-2"></i>Escanear código
+        </h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <video id="scannerVideo" style="width:100%;" muted playsinline></video>
+        <div class="mt-2 small text-muted">Apunta al código de barras</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ZXING -->
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+
+<script>
+  let codeReader;
+  let stream;
+
+  async function startScanner() {
+    const video = document.getElementById("scannerVideo");
+    const input = document.getElementById("id_codigo");
+
+    codeReader = new ZXing.BrowserMultiFormatReader();
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    codeReader.decodeFromVideoElementContinuously(video, (result) => {
+      if (result) {
+        input.value = result.text;
+        stopScanner();
+        bootstrap.Modal.getInstance(document.getElementById("scannerModal")).hide();
+      }
+    });
+  }
+
+  function stopScanner() {
+    if (codeReader) codeReader.reset();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  }
+
+  document.getElementById("scannerModal")
+    .addEventListener("shown.bs.modal", startScanner);
+
+  document.getElementById("scannerModal")
+    .addEventListener("hidden.bs.modal", stopScanner);
+</script>
+
+<!-- PREVIEW IMAGEN -->
+<script>
+  const inputImagen = document.getElementById("id_imagen");
+  const preview = document.getElementById("preview-imagen");
+
+  if (inputImagen) {
+    inputImagen.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => preview.src = ev.target.result;
+      reader.readAsDataURL(file);
+    });
+  }
+</script>
+{% endblock %}

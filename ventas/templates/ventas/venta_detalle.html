@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🧾 Detalle de Venta #{{ movimiento.id }}</h2>
+        <a href="{% url 'ventas:ventas_lista' %}" class="btn btn-secondary">
+            ← Volver a Ventas
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Información de la Venta</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-muted">Fecha y Hora</h6>
+                    <p class="fs-5">{{ movimiento.fecha|date:"d/m/Y H:i:s" }}</p>
+
+                    <h6 class="text-muted mt-3">Vendedor</h6>
+                    <p class="fs-5">{{ movimiento.usuario.get_full_name|default:movimiento.usuario.username }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted">ID de Movimiento</h6>
+                    <p class="fs-5">#{{ movimiento.id }}</p>
+
+                    <h6 class="text-muted mt-3">Tipo</h6>
+                    <p><span class="badge bg-danger fs-6">VENTA (SALIDA)</span></p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3">Producto Vendido</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-muted">Producto</h6>
+                    <p class="fs-5"><strong>{{ movimiento.producto.nombre }}</strong></p>
+
+                    {% if movimiento.producto.codigo %}
+                    <h6 class="text-muted mt-3">Código</h6>
+                    <p>{{ movimiento.producto.codigo }}</p>
+                    {% endif %}
+
+                    {% if movimiento.producto.categoria %}
+                    <h6 class="text-muted mt-3">Categoría</h6>
+                    <p>{{ movimiento.producto.categoria.nombre }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted">Cantidad Vendida</h6>
+                    <p class="fs-4"><span class="badge bg-info">{{ movimiento.cantidad }} unidades</span></p>
+
+                    <h6 class="text-muted mt-3">Precio Unitario</h6>
+                    <p class="fs-5">${{ movimiento.producto.precio|floatformat:0 }}</p>
+
+                    <h6 class="text-muted mt-3">TOTAL</h6>
+                    <p class="fs-3"><strong class="text-success">${{ total|floatformat:0 }}</strong></p>
+                </div>
+            </div>
+
+            {% if movimiento.observaciones %}
+            <hr>
+            <h6 class="text-muted">Observaciones</h6>
+            <p>{{ movimiento.observaciones }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'inventario:producto_detalle' movimiento.producto.id %}" 
+           class="btn btn-outline-primary">
+            Ver Producto Completo
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="fw-bold mb-3">Subcategorías</h3>
+
+<a href="{% url 'inventario:subcategoria_crear' %}" class="btn btn-primary btn-sm mb-3">Nueva subcategoría</a>
+
+<div class="card p-3 shadow-sm">
+  <table class="table table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Categoría</th>
+        <th>Nombre</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in subcategorias %}
+      <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.categoria.nombre }}</td>
+        <td>{{ s.nombre }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

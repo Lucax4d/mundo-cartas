@@ -1,0 +1,168 @@
+{% extends 'proveedores/base_proveedores.html' %}
+
+{% block title %}Recibir Mercancía{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'proveedores:lista_ordenes' %}">Órdenes</a></li>
+<li class="breadcrumb-item"><a href="{% url 'proveedores:detalle_orden' orden.pk %}">OC-{{ orden.numero_orden }}</a></li>
+<li class="breadcrumb-item active">Recibir Mercancía</li>
+{% endblock %}
+
+{% block proveedores_content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="h3 fw-bold">
+            <i class="bi bi-truck me-2"></i> Recibir Mercancía - OC-{{ orden.numero_orden }}
+        </h2>
+        <p class="text-muted">Proveedor: {{ orden.proveedor.nombre }}</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> Información de Recepción</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="{{ form.fecha_recepcion.id_for_label }}" class="form-label">
+                        Fecha y Hora de Recepción <span class="text-danger">*</span>
+                    </label>
+                    {{ form.fecha_recepcion }}
+                    {% if form.fecha_recepcion.errors %}
+                    <div class="text-danger small mt-1">{{ form.fecha_recepcion.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.recibido_por.id_for_label }}" class="form-label">
+                        Recibido Por <span class="text-danger">*</span>
+                    </label>
+                    {{ form.recibido_por }}
+                    {% if form.recibido_por.errors %}
+                    <div class="text-danger small mt-1">{{ form.recibido_por.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-12">
+                    <label for="{{ form.notas.id_for_label }}" class="form-label">Observaciones Generales</label>
+                    {{ form.notas }}
+                    {% if form.notas.errors %}
+                    <div class="text-danger small mt-1">{{ form.notas.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <input type="hidden" name="orden" value="{{ orden.id }}">
+        </div>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i> Productos a Recibir</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="25%">Producto</th>
+                            <th width="10%" class="text-center">Ordenada</th>
+                            <th width="10%" class="text-center">Ya Recibida</th>
+                            <th width="10%" class="text-center">Pendiente</th>
+                            <th width="15%" class="text-center">Recibir Ahora</th>
+                            <th width="10%" class="text-center">Buen Estado</th>
+                            <th width="20%">Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle in detalles %}
+                        <tr>
+                            <td>
+                                <strong>{{ detalle.producto.nombre }}</strong>
+                                {% if detalle.producto.codigo %}
+                                <br><small class="text-muted">{{ detalle.producto.codigo }}</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-info">{{ detalle.cantidad }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success">{{ detalle.cantidad_recibida }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-warning text-dark">{{ detalle.pendiente_recibir }}</span>
+                            </td>
+                            <td>
+                                <input type="number" 
+                                       name="cantidad_{{ detalle.id }}" 
+                                       class="form-control" 
+                                       min="0" 
+                                       max="{{ detalle.pendiente_recibir }}"
+                                       value="{{ detalle.pendiente_recibir }}"
+                                       placeholder="0">
+                            </td>
+                            <td class="text-center">
+                                <div class="form-check d-flex justify-content-center">
+                                    <input type="checkbox" 
+                                           class="form-check-input" 
+                                           id="buen_estado_{{ detalle.id }}"
+                                           name="buen_estado_{{ detalle.id }}"
+                                           checked>
+                                    <label class="form-check-label" for="buen_estado_{{ detalle.id }}"></label>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="text" 
+                                       name="observaciones_{{ detalle.id }}" 
+                                       class="form-control form-control-sm" 
+                                       placeholder="Ej: Dañado">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="alert alert-info mb-3">
+                <i class="bi bi-info-circle me-2"></i> 
+                <strong>Importante:</strong> Los productos marcados como "Buen Estado" se agregarán automáticamente al inventario. 
+                Los productos sin marcar no afectarán el stock.
+            </div>
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'proveedores:detalle_orden' orden.pk %}" class="btn btn-secondary">
+                    <i class="bi bi-x-lg me-1"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-check-circle me-1"></i> Confirmar Recepción
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+// Establecer fecha y hora actual por defecto
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaInput = document.querySelector('input[name="fecha_recepcion"]');
+    if (fechaInput && !fechaInput.value) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        fechaInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+});
+</script>
+{% endblock %}

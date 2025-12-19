@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crear Cuenta Cliente — Mundo Cartas{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ⛔ OCULTAR CARRITO Y LOGIN EN ESTE TEMPLATE */
+    .navbar i.bi-cart,
+    .navbar a[href*="carrito"],
+    .navbar a[href*="cart"],
+    .navbar a[href*="login"],
+    .navbar a.nav-link-login {
+        display: none !important;
+    }
+
+    .registro-card {
+        max-width: 480px;
+        background: #0f0f0f;
+        border: 1px solid #2a2a2a;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        color: #fff;
+    }
+    .registro-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        text-align: center;
+    }
+    .registro-title i {
+        color: #ff4545;
+        margin-right: 8px;
+    }
+    .registro-label {
+        font-weight: 600;
+        color: #ddd;
+    }
+    .registro-input {
+        background-color: #1a1a1a !important;
+        color: #fff !important;
+        border: 1px solid #3a3a3a !important;
+        border-radius: 8px !important;
+        padding: 10px !important;
+    }
+    .registro-input:focus {
+        border-color: #ff4545 !important;
+        box-shadow: 0 0 4px rgba(255,70,70,0.6) !important;
+    }
+    .btn-registro {
+        background: linear-gradient(90deg, #ff4747, #d62828);
+        border: 0;
+        font-weight: 700;
+        padding: 12px;
+        border-radius: 10px;
+        color: #fff;
+        transition: 0.2s;
+    }
+    .btn-registro:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(90deg, #ff5c5c, #e03c3c);
+        box-shadow: 0 6px 16px rgba(255, 70, 70, 0.3);
+    }
+    .login-link {
+        color: #ff6b6b !important;
+        font-weight: 600;
+    }
+    .login-link:hover {
+        text-decoration: underline;
+        color: #ff3b3b !important;
+    }
+</style>
+
+<div class="d-flex justify-content-center align-items-center" style="min-height:75vh;">
+    <div class="registro-card">
+
+        <h2 class="registro-title mb-4">
+            <i class="fa-solid fa-user-plus"></i> Crear Cuenta Cliente
+        </h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger py-2">
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="registro-label">Nombre</label>
+                <input type="text" name="first_name" class="form-control registro-input" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="registro-label">Apellido</label>
+                <input type="text" name="last_name" class="form-control registro-input" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="registro-label">Correo electrónico</label>
+                <input type="email" name="email" class="form-control registro-input" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="registro-label">Nombre de usuario</label>
+                <input type="text" name="username" class="form-control registro-input" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="registro-label">Contraseña</label>
+                <input type="password" name="password1" class="form-control registro-input" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="registro-label">Repetir contraseña</label>
+                <input type="password" name="password2" class="form-control registro-input" required>
+            </div>
+
+            <button type="submit" class="btn btn-registro w-100 mt-3">Registrarse</button>
+
+            <p class="text-center mt-3 text-secondary">
+                ¿Ya tienes cuenta?
+                <a href="{% url 'usuarios:login' %}" class="login-link">Inicia sesión aquí</a>
+            </p>
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.body.classList.add("login-bg");
+});
+</script>
+
+{% endblock %}

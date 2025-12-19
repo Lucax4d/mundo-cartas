@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .subcategory-modal-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .subcategory-title {
+        text-align: center;
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 32px;
+        letter-spacing: -0.5px;
+    }
+
+    .subcategory-card {
+        background-color: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        border: none;
+    }
+
+    .subcategory-form-group {
+        margin-bottom: 24px;
+    }
+
+    .subcategory-form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .subcategory-card input[type="text"],
+    .subcategory-card input,
+    .subcategory-card select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: border-color 0.2s;
+        background-color: #fff;
+    }
+
+    .subcategory-card input:focus,
+    .subcategory-card select:focus {
+        outline: none;
+        border-color: #0066ff;
+        box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+
+    .subcategory-button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+    }
+
+    .subcategory-btn-save {
+        padding: 12px 28px;
+        background-color: #0066ff;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .subcategory-btn-save:hover {
+        background-color: #0052cc;
+        color: #fff;
+    }
+
+    .subcategory-btn-cancel {
+        padding: 12px 28px;
+        background-color: #666;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .subcategory-btn-cancel:hover {
+        background-color: #555;
+        color: #fff;
+    }
+</style>
+
+<div class="subcategory-modal-container">
+    <h2 class="subcategory-title">
+        {{ form.instance.pk|yesno:"Editar subcategoría,Nueva subcategoría" }}
+    </h2>
+
+    <div class="subcategory-card">
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Nombre -->
+            <div class="subcategory-form-group">
+                <label class="subcategory-form-label">Nombre</label>
+                {{ form.nombre }}
+            </div>
+
+            <!-- Categoría -->
+            <div class="subcategory-form-group">
+                <label class="subcategory-form-label">Categoría</label>
+                {{ form.categoria }}
+            </div>
+
+            <div class="subcategory-button-group">
+                <button type="submit" class="subcategory-btn-save">Guardar</button>
+                <a href="{% url 'inventario:subcategoria_lista' %}" class="subcategory-btn-cancel">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

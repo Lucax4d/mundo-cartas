@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}Editar Usuario{% else %}Nuevo Usuario{% endif %} — Mundo Cartas
+{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #000;
+        color: #fff;
+    }
+
+    .form-container {
+        max-width: 900px;
+        margin: 40px auto;
+    }
+
+    .form-title {
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 30px;
+        color: #fff;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-label.required::after {
+        content: " *";
+        color: #ff4545;
+    }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        background-color: #f8f9fa !important;
+        color: #000 !important;
+        border: 1px solid #ddd !important;
+        border-radius: 8px !important;
+        padding: 12px 14px !important;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+        border-color: #ff4545 !important;
+        box-shadow: 0 0 0 3px rgba(255, 70, 70, 0.15) !important;
+        outline: none;
+    }
+
+    .form-input::placeholder {
+        color: #666;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .form-group-full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group {
+        margin-bottom: 0;
+    }
+
+
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .btn-cancel {
+        background-color: #555;
+        border: none;
+        color: #fff;
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background-color: #666;
+        transform: translateY(-1px);
+    }
+
+    .btn-save {
+        background: linear-gradient(90deg, #ff4747, #d62828);
+        border: none;
+        color: #fff;
+        padding: 12px 32px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(90deg, #ff5c5c, #e03c3c);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 70, 70, 0.3);
+    }
+
+    .error-message {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        color: #ff6b6b;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+    }
+
+    .help-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 6px;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-card {
+            padding: 24px;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <h2 class="form-title">
+        {% if form.instance.pk %}
+            <i class="fa-solid fa-user-pen"></i> Editar Usuario
+        {% else %}
+            <i class="fa-solid fa-user-plus"></i> Nuevo Usuario
+        {% endif %}
+    </h2>
+
+    <div class="form-card">
+        {% if form.errors %}
+            <div class="error-message">
+                <strong>Por favor corrige los siguientes errores:</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" id="usuarioForm">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <!-- Nombre de usuario -->
+                <div class="form-group">
+                    <label class="form-label required" for="{{ form.username.id_for_label }}">
+                        Nombre de usuario
+                    </label>
+                    {{ form.username }}
+                    <small class="help-text">150 caracteres o menos. Solo letras, dígitos y @/./+/-/_</small>
+                </div>
+
+                <!-- Rol -->
+                <div class="form-group">
+                    <label class="form-label required" for="{{ form.rol.id_for_label }}">
+                        Rol
+                    </label>
+                    {{ form.rol }}
+                </div>
+
+                <!-- Nombre -->
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.first_name.id_for_label }}">
+                        Nombre
+                    </label>
+                    {{ form.first_name }}
+                </div>
+
+                <!-- Apellidos -->
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.last_name.id_for_label }}">
+                        Apellidos
+                    </label>
+                    {{ form.last_name }}
+                </div>
+
+                <!-- Email -->
+                <div class="form-group form-group-full">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">
+                        Correo electrónico
+                    </label>
+                    {{ form.email }}
+                </div>
+
+                <!-- Contraseña (solo en creación) -->
+                {% if not form.instance.pk %}
+                <div class="form-group">
+                    <label class="form-label required" for="{{ form.password1.id_for_label }}">
+                        Contraseña
+                    </label>
+                    {{ form.password1 }}
+                    <small class="help-text">Mínimo 8 caracteres</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="{{ form.password2.id_for_label }}">
+                        Confirmar contraseña
+                    </label>
+                    {{ form.password2 }}
+                    <small class="help-text">Ingresa la misma contraseña</small>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="form-actions">
+                <a href="{% url 'usuarios:lista' %}" class="btn-cancel">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="fa-solid fa-save"></i> Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Aplicar clases a los campos del formulario
+    document.addEventListener('DOMContentLoaded', function() {
+        // Inputs de texto y email
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+        inputs.forEach(input => {
+            input.classList.add('form-input');
+        });
+
+        // Selects
+        const selects = document.querySelectorAll('select');
+        selects.forEach(select => {
+            select.classList.add('form-select');
+        });
+    });
+</script>
+
+{% endblock %}

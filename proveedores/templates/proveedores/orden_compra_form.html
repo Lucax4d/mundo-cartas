@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    
+    <!-- Navegación -->
+    <div class="mb-3">
+        <a href="{% url 'proveedores:dashboard' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-file-text"></i> Órdenes
+        </a>
+    </div>
+
+    <h2 class="mb-4 text-white">
+        <i class="bi bi-cart-plus"></i> Nueva Orden de Compra
+    </h2>
+
+    <form method="post" id="form-orden" novalidate>
+
+        {% csrf_token %}
+
+        <!-- Información de la Orden -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-info-circle"></i> Información de la Orden
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Proveedor *</label>
+                        {{ form.proveedor }}
+                        {% if form.proveedor.errors %}
+                            <div class="text-danger small">{{ form.proveedor.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Fecha Esperada</label>
+                        {{ form.fecha_esperada }}
+                        {% if form.fecha_esperada.errors %}
+                            <div class="text-danger small">{{ form.fecha_esperada.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Estado *</label>
+                        {{ form.estado }}
+                        {% if form.estado.errors %}
+                            <div class="text-danger small">{{ form.estado.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Notas</label>
+                        {{ form.notas }}
+                        {% if form.notas.errors %}
+                            <div class="text-danger small">{{ form.notas.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-list-ul"></i> Productos</span>
+                <button type="button" class="btn btn-sm btn-light" id="btn-agregar-producto">
+                    <i class="bi bi-plus-circle"></i> Agregar Producto
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="tabla-productos">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 30%;">Producto</th>
+                                <th style="width: 15%;">Cantidad</th>
+                                <th style="width: 20%;">Precio Unitario</th>
+                                <th style="width: 20%;">Subtotal</th>
+                                <th style="width: 15%;" class="text-center">Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-productos">
+                            {{ formset.management_form }}
+                            {% for detalle_form in formset %}
+                            <tr class="producto-fila">
+                                <td>
+                                    {{ detalle_form.producto }}
+                                    {{ detalle_form.id }}
+                                    {% if detalle_form.producto.errors %}
+                                        <div class="text-danger small">{{ detalle_form.producto.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.cantidad }}
+                                    {% if detalle_form.cantidad.errors %}
+                                        <div class="text-danger small">{{ detalle_form.cantidad.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ detalle_form.precio_unitario }}
+                                    {% if detalle_form.precio_unitario.errors %}
+                                        <div class="text-danger small">{{ detalle_form.precio_unitario.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="subtotal-fila fw-bold">$0</span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check d-inline-block me-2" style="display:none;">
+                                        {{ detalle_form.DELETE }}
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-danger btn-eliminar-fila">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                                <td colspan="2">
+                                    <span id="subtotal-general" class="fw-bold">$0</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">IVA (19%):</td>
+                                <td colspan="2">
+                                    <span id="iva-general" class="fw-bold">$0</span>
+                                </td>
+                            </tr>
+                            <tr class="table-success">
+                                <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                                <td colspan="2">
+                                    <span id="total-general" class="fw-bold fs-5">$0</span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mostrar errores generales del formset -->
+        {% if formset.non_form_errors %}
+        <div class="alert alert-danger">
+            {{ formset.non_form_errors }}
+        </div>
+        {% endif %}
+
+        <!-- Botones -->
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'proveedores:lista_ordenes' %}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-save"></i> Guardar Orden
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Función para limpiar y convertir valores monetarios
+    function parseMoney(value) {
+        if (typeof value === 'string') {
+            return parseFloat(value.replace(/[$.]/g, '').replace(/,/g, '')) || 0;
+        }
+        return parseFloat(value) || 0;
+    }
+    
+    // Función para formatear como moneda
+    function formatMoney(value) {
+        return '$' + Math.round(value).toLocaleString('es-CL');
+    }
+    
+    // Función para calcular el subtotal de una fila
+    function calcularSubtotalFila(fila) {
+        const cantidadInput = fila.querySelector('input[name*="cantidad"]');
+        const precioInput = fila.querySelector('input[name*="precio_unitario"]');
+        const subtotalSpan = fila.querySelector('.subtotal-fila');
+        
+        if (cantidadInput && precioInput && subtotalSpan) {
+            const cantidad = parseMoney(cantidadInput.value);
+            const precio = parseMoney(precioInput.value);
+            const subtotal = cantidad * precio;
+            
+            subtotalSpan.textContent = formatMoney(subtotal);
+            return subtotal;
+        }
+        return 0;
+    }
+    
+    // Función para calcular todos los totales
+    function calcularTotales() {
+        const filas = document.querySelectorAll('#tabla-productos tbody tr.producto-fila');
+        let subtotalGeneral = 0;
+        
+        filas.forEach(fila => {
+            const checkbox = fila.querySelector('input[type="checkbox"][name*="DELETE"]');
+            if (!checkbox || !checkbox.checked) {
+                subtotalGeneral += calcularSubtotalFila(fila);
+            }
+        });
+        
+        const iva = subtotalGeneral * 0.19;
+        const total = subtotalGeneral + iva;
+        
+        document.querySelector('#subtotal-general').textContent = formatMoney(subtotalGeneral);
+        document.querySelector('#iva-general').textContent = formatMoney(iva);
+        document.querySelector('#total-general').textContent = formatMoney(total);
+    }
+    
+    // Función para configurar eventos en una fila
+    function configurarEventosFila(fila) {
+        // Eventos de cantidad y precio
+        const inputs = fila.querySelectorAll('input[name*="cantidad"], input[name*="precio_unitario"]');
+        inputs.forEach(input => {
+            input.addEventListener('input', calcularTotales);
+            input.addEventListener('change', calcularTotales);
+        });
+        
+        // Botón eliminar fila
+        const btnEliminar = fila.querySelector('.btn-eliminar-fila');
+        if (btnEliminar) {
+            btnEliminar.addEventListener('click', function() {
+                const checkbox = fila.querySelector('input[type="checkbox"][name*="DELETE"]');
+                if (checkbox) {
+                    checkbox.checked = true;
+                    fila.style.display = 'none';
+                } else {
+                    // Si no hay checkbox (fila nueva no guardada), eliminar directamente
+                    fila.remove();
+                }
+                calcularTotales();
+            });
+        }
+    }
+    
+    // Configurar eventos en filas existentes
+    document.querySelectorAll('.producto-fila').forEach(configurarEventosFila);
+    
+    // Botón para agregar nuevos productos
+    document.getElementById('btn-agregar-producto').addEventListener('click', function() {
+        const tbody = document.getElementById('tbody-productos');
+        const totalFormsInput = document.querySelector('input[name$="TOTAL_FORMS"]');
+        const formIdx = parseInt(totalFormsInput.value);
+        
+        // Obtener la primera fila como plantilla
+        const primeraFila = tbody.querySelector('.producto-fila');
+        if (!primeraFila) return;
+        
+        // Clonar la fila
+        const nuevaFila = primeraFila.cloneNode(true);
+        
+        // Actualizar los nombres e IDs de los campos
+        const campos = nuevaFila.querySelectorAll('select, input:not([type="checkbox"]), textarea');
+        campos.forEach(campo => {
+            if (campo.name) {
+                const newName = campo.name.replace(/-\d+-/, `-${formIdx}-`);
+                campo.name = newName;
+                campo.id = 'id_' + newName;
+            }
+            
+            // Limpiar valores
+            if (campo.tagName === 'SELECT') {
+                campo.selectedIndex = 0;
+            } else {
+                campo.value = '';
+            }
+        });
+        
+        // Actualizar el checkbox DELETE
+        const deleteCheckbox = nuevaFila.querySelector('input[type="checkbox"][name*="DELETE"]');
+        if (deleteCheckbox) {
+            const newName = deleteCheckbox.name.replace(/-\d+-/, `-${formIdx}-`);
+            deleteCheckbox.name = newName;
+            deleteCheckbox.id = 'id_' + newName;
+            deleteCheckbox.checked = false;
+        }
+        
+        // Limpiar el subtotal
+        const subtotal = nuevaFila.querySelector('.subtotal-fila');
+        if (subtotal) subtotal.textContent = '$0';
+        
+        // Limpiar errores
+        nuevaFila.querySelectorAll('.text-danger').forEach(el => el.remove());
+        
+        // Restaurar estilo
+        nuevaFila.style.display = '';
+        nuevaFila.style.opacity = '1';
+        nuevaFila.style.textDecoration = 'none';
+        
+        // Agregar la nueva fila
+        tbody.appendChild(nuevaFila);
+        
+        // Actualizar el contador de formularios
+        totalFormsInput.value = formIdx + 1;
+        
+        // Configurar eventos en la nueva fila
+        configurarEventosFila(nuevaFila);
+        
+        // Recalcular totales
+        calcularTotales();
+    });
+    
+    // Calcular totales al cargar la página
+    calcularTotales();
+    
+    // Validación antes de guardar
+    const formOrden = document.getElementById('form-orden');
+    if (formOrden) {
+        formOrden.addEventListener('submit', function(e) {
+            // Validar proveedor
+            const proveedorSelect = this.querySelector('select[name*="proveedor"]');
+            if (!proveedorSelect || !proveedorSelect.value) {
+                e.preventDefault();
+                alert('Debe seleccionar un proveedor.');
+                if (proveedorSelect) proveedorSelect.focus();
+                return false;
+            }
+            
+            // Verificar que hay al menos un producto válido
+            const filas = this.querySelectorAll('#tabla-productos tbody tr.producto-fila');
+            let tieneProductos = false;
+            
+            filas.forEach(fila => {
+                if (fila.style.display === 'none') return;
+                
+                const checkbox = fila.querySelector('input[type="checkbox"][name*="DELETE"]');
+                const productoSelect = fila.querySelector('select[name*="producto"]');
+                const cantidadInput = fila.querySelector('input[name*="cantidad"]');
+                
+                if ((!checkbox || !checkbox.checked) && 
+                    productoSelect && productoSelect.value && 
+                    cantidadInput && parseMoney(cantidadInput.value) > 0) {
+                    tieneProductos = true;
+                }
+            });
+            
+            if (!tieneProductos) {
+                e.preventDefault();
+                alert('Debe agregar al menos un producto válido a la orden.');
+                return false;
+            }
+            
+            // Confirmar antes de enviar
+            const confirmacion = confirm('¿Está seguro de guardar esta orden de compra?');
+            if (!confirmacion) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Si llegamos aquí, dejar que el formulario se envíe
+            return true;
+        });
+    }
+});
+</script>
+
+<style>
+/* Estilos para los campos del formulario */
+select, input[type="number"], input[type="date"], textarea {
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+}
+
+select:focus, input:focus, textarea:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.producto-fila input[type="checkbox"] {
+    width: auto;
+}
+</style>
+
+{% endblock %}
